@@ -761,16 +761,15 @@
       const email = normalizeTr(emp.email || '');
       const companyText = normalizeTr(emp.company || '');
       const deptText = normalizeTr(emp.dept || '');
+      const allText = `${email} ${companyText} ${deptText}`;
       if (
-        email.includes('yazilim3d') ||
-        email.includes('y3d') ||
-        companyText.includes('yazilim 3d') ||
-        companyText.includes('yazilim3d') ||
-        deptText.includes('yazilim 3d')
+        allText.includes('yazilim3d') ||
+        allText.includes('yazilim 3d') ||
+        allText.includes('y3d')
       ) {
         return 'y3d';
       }
-      if (email.includes('fga') || companyText.includes('fga')) {
+      if (allText.includes('fga')) {
         return 'fga';
       }
       return null;
@@ -805,24 +804,25 @@
 
     function loadKolayIkEmployees() {
       try {
+        const rawCompany = localStorage.getItem(getKolayIkStorageKey());
+        const companyList = rawCompany ? JSON.parse(rawCompany) : [];
+        if (Array.isArray(companyList) && companyList.length > 0) {
+          kolayIkEmployees = companyList;
+          renderKolayIkDropdown();
+          return;
+        }
+
         const masterRaw = localStorage.getItem(KOLAYIK_MASTER_STORAGE);
         if (masterRaw) {
           const masterList = JSON.parse(masterRaw);
           if (Array.isArray(masterList) && masterList.length > 0) {
             const matchedForCompany = masterList.filter(emp => detectCompanyFromEmployee(emp) === activeCompany);
-            if (matchedForCompany.length > 0) {
-              kolayIkEmployees = matchedForCompany;
-            } else {
-              const rawCompany = localStorage.getItem(getKolayIkStorageKey());
-              const legacyCompanyList = rawCompany ? JSON.parse(rawCompany) : [];
-              kolayIkEmployees = legacyCompanyList.length > 0 ? legacyCompanyList : masterList;
-            }
+            kolayIkEmployees = matchedForCompany.length > 0 ? matchedForCompany : masterList;
             renderKolayIkDropdown();
             return;
           }
         }
-        const raw = localStorage.getItem(getKolayIkStorageKey());
-        kolayIkEmployees = raw ? JSON.parse(raw) : [];
+        kolayIkEmployees = [];
       } catch (e) {
         kolayIkEmployees = [];
       }
@@ -994,13 +994,47 @@
 
     function extractKolayIkField(p, candidates) {
       if (!p || typeof p !== 'object') return '';
-      for (const key of candidates) {
-        const val = p[key];
-        if (val !== undefined && val !== null && val !== '') {
-          if (typeof val === 'object') {
-            return val.name || val.fullName || val.title || val.value || val.iban || '';
+      const containers = [
+        p,
+        p.contact,
+        p.work,
+        p.employment,
+        p.job,
+        p.organization,
+        p.unit,
+        p.bank,
+        p.bankAccount,
+        p.personal,
+        p.profile
+      ].filter(obj => obj && typeof obj === 'object');
+
+      for (const obj of containers) {
+        for (const key of candidates) {
+          const val = obj[key];
+          if (val !== undefined && val !== null && val !== '') {
+            if (Array.isArray(val) && val.length > 0) {
+              const first = val[0];
+              if (typeof first === 'object') {
+                return first.iban || first.name || first.fullName || first.title || first.value || '';
+              }
+              return String(first).trim();
+            }
+            if (typeof val === 'object') {
+              const full = `${val.firstName || ''} ${val.lastName || ''}`.trim();
+              if (full) return full;
+              return val.name || val.fullName || val.title || val.value || val.iban || '';
+            }
+            return String(val).trim();
           }
-          return String(val).trim();
+        }
+      }
+
+      if (Array.isArray(p.customFields)) {
+        for (const cf of p.customFields) {
+          const cfKey = normalizeTr(cf?.name || cf?.key || cf?.label || '');
+          if (candidates.some(c => cfKey.includes(normalizeTr(c))) && cf?.value) {
+            return String(cf.value).trim();
+          }
         }
       }
       return '';
@@ -1031,19 +1065,19 @@
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          body: JSON.stringify({ status: 'active' })
+          body: JSON.stringify({ status: 'active', limit: 500 })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         const items = json?.data?.items || json?.data || (Array.isArray(json) ? json : []);
         const allParsed = items.map(p => {
           const fullName = `${p.firstName || ''} ${p.lastName || ''}`.trim() || extractKolayIkField(p, ['fullName', 'name']);
-          const dept = extractKolayIkField(p, ['department', 'departmentName', 'unit', 'unitName', 'title', 'position', 'jobTitle']);
-          const phone = extractKolayIkField(p, ['mobilePhone', 'workPhone', 'phone', 'gsm', 'telephone']);
-          const email = extractKolayIkField(p, ['workEmail', 'email', 'corporateEmail', 'personalEmail']);
-          const manager = extractKolayIkField(p, ['manager', 'managerName', 'teamLeader', 'supervisor', 'reportsTo']);
-          const iban = extractKolayIkField(p, ['iban', 'bankIban', 'bankAccount']);
-          const company = extractKolayIkField(p, ['company', 'companyName', 'subsidiary', 'branch']);
+          const dept = extractKolayIkField(p, ['department', 'departmentName', 'unit', 'unitName', 'title', 'position', 'jobTitle', 'departman', 'gorev', 'unvan']);
+          const phone = extractKolayIkField(p, ['mobilePhone', 'workPhone', 'phone', 'gsm', 'telephone', 'cellPhone', 'telefon', 'cep']);
+          const email = extractKolayIkField(p, ['workEmail', 'email', 'corporateEmail', 'personalEmail', 'eposta', 'mail']);
+          const manager = extractKolayIkField(p, ['manager', 'managerName', 'teamLeader', 'supervisor', 'reportsTo', 'yonetici', 'lider']);
+          const iban = extractKolayIkField(p, ['iban', 'bankIban', 'bankAccount', 'accountNumber', 'hesap']);
+          const company = extractKolayIkField(p, ['company', 'companyName', 'subsidiary', 'branch', 'sirket']);
           return { name: fullName, dept, phone, email, manager, iban, company };
         }).filter(e => e.name);
 
@@ -1054,6 +1088,39 @@
         showToast(proxyUrl
           ? 'Proxy bağlantısında hata oluştu; Worker adresini ve Kolay İK Token yetkisini (person:list) kontrol edin.'
           : 'Tarayıcı CORS güvenliği engelledi. Sağdaki kutuya Cloudflare Proxy URL girin veya 2. Yöntem ile aktarın.');
+      }
+    }
+
+    function distributeEmployeesByCompanyEmail(allEmployees) {
+      localStorage.setItem(KOLAYIK_MASTER_STORAGE, JSON.stringify(allEmployees));
+
+      const fgaList = [];
+      const y3dList = [];
+      const unassignedList = [];
+
+      allEmployees.forEach(emp => {
+        const target = detectCompanyFromEmployee(emp);
+        if (target === 'y3d') {
+          y3dList.push(emp);
+        } else if (target === 'fga') {
+          fgaList.push(emp);
+        } else {
+          unassignedList.push(emp);
+        }
+      });
+
+      const finalFga = fgaList.length > 0 ? [...fgaList, ...unassignedList] : [...allEmployees];
+      const finalY3d = y3dList.length > 0 ? [...y3dList, ...unassignedList] : [...allEmployees];
+
+      localStorage.setItem(getKolayIkStorageKey('fga'), JSON.stringify(finalFga));
+      localStorage.setItem(getKolayIkStorageKey('y3d'), JSON.stringify(finalY3d));
+
+      loadKolayIkEmployees();
+
+      if (fgaList.length > 0 || y3dList.length > 0) {
+        showToast(`Personeller güncellendi: FGA (${finalFga.length} kişi), Yazılım 3D (${finalY3d.length} kişi).`);
+      } else {
+        showToast(`Toplam ${allEmployees.length} personel her iki şirket listesine de tanımlandı.`);
       }
     }
 
