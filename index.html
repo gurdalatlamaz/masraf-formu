@@ -235,13 +235,19 @@
         <!-- Formu Dolduran Personelin Detaylı Bilgileri -->
         <div class="bg-white px-2.5 py-2 border-b border-slate-300">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-              FORMU DOLDURAN PERSONEL BİLGİLERİ
-            </span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                FORMU DOLDURAN PERSONEL BİLGİLERİ
+              </span>
+              <span id="emp-auto-lock-badge" class="hidden inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+                <span>Kolay İK Otomatik Dolum Aktif</span>
+              </span>
+            </div>
             <div id="employee-picker-bar" class="no-print hidden flex items-center gap-1.5">
-              <label for="emp-select-dropdown" class="text-[10px] font-bold text-sky-800">Kolay İK'dan Seç:</label>
+              <label for="emp-select-dropdown" class="text-[10px] font-bold text-sky-800">Personel Seçiniz:</label>
               <select id="emp-select-dropdown" onchange="onSelectKolayIkEmployee(this.value)"
-                class="text-[11px] font-bold bg-sky-50 border border-sky-300 text-sky-950 rounded px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                class="text-[11px] font-bold bg-sky-50 border border-sky-300 text-sky-950 rounded px-2.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-sky-500">
                 <option value="">-- Personel Seçiniz --</option>
               </select>
             </div>
@@ -249,7 +255,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
             <div class="lg:col-span-2">
               <label for="emp-name" class="block text-[10px] font-bold text-slate-600 mb-0.5">AD SOYAD *</label>
-              <input type="text" id="emp-name" list="kolayik-names-datalist" placeholder="Listeden seçin veya Ad Soyad yazın..."
+              <input type="text" id="emp-name" list="kolayik-names-datalist" placeholder="Yukarıdan seçin veya Ad Soyad yazın..."
                 oninput="onEmpNameInput(this.value)"
                 class="print-header-input w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
               <datalist id="kolayik-names-datalist"></datalist>
@@ -257,26 +263,26 @@
 
             <div>
               <label for="emp-dept" class="block text-[10px] font-bold text-slate-600 mb-0.5">DEPARTMAN / GÖREV</label>
-              <input type="text" id="emp-dept" placeholder="Örn: Satış / Teknik" oninput="saveState();"
-                class="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="text" id="emp-dept" placeholder="Otomatik dolar..." oninput="saveState();"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
             </div>
 
             <div>
               <label for="emp-phone" class="block text-[10px] font-bold text-slate-600 mb-0.5">TELEFON</label>
-              <input type="tel" id="emp-phone" placeholder="05XX XXX XX XX" oninput="saveState();"
-                class="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="tel" id="emp-phone" placeholder="Otomatik dolar..." oninput="saveState();"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
             </div>
 
             <div>
               <label for="emp-email" class="block text-[10px] font-bold text-slate-600 mb-0.5">KURUMSAL E-POSTA</label>
-              <input type="email" id="emp-email" placeholder="ad.soyad@..." oninput="saveState();"
-                class="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="email" id="emp-email" placeholder="Otomatik dolar..." oninput="saveState();"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
             </div>
 
             <div>
               <label for="emp-manager" class="block text-[10px] font-bold text-slate-600 mb-0.5">TAKIM LİDERİ / YÖNETİCİ</label>
-              <input type="text" id="emp-manager" placeholder="Birim yöneticisi..." oninput="saveState(); updateSignatureNames();"
-                class="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="text" id="emp-manager" placeholder="Otomatik dolar..." oninput="saveState(); updateSignatureNames();"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
             </div>
           </div>
         </div>
@@ -631,7 +637,10 @@
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-slate-200">
-          <span id="kolayik-count-info" class="text-[11px] font-semibold text-slate-600">Kayıtlı personel: 0 kişi</span>
+          <div class="space-y-0.5">
+            <div id="kolayik-count-info" class="text-[11px] font-semibold text-slate-700">Kayıtlı personel: 0 kişi</div>
+            <div class="text-[10px] text-slate-500">E-posta adresine göre (<strong>@fga</strong> &rarr; FGA Mimarlık, <strong>@yazilim3d</strong> &rarr; Yazılım 3D A.Ş.) firmalara otomatik ayrılır.</div>
+          </div>
           <div class="flex items-center gap-2">
             <button onclick="clearKolayIkEmployees()"
               class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition">
@@ -646,73 +655,124 @@
       </div>
     </div>
   </div>
-
-  <!-- TOAST BİLDİRİM -->
-  <div id="toast-box" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-    <span id="toast-message">İşlem tamamlandı.</span>
-  </div>
-
-  <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    function getKolayIkStorageKey(companyOverride = null) {
+      return `fga_y3d_kolayik_employees_${companyOverride || activeCompany}`;
     }
 
-    const COMPANIES = {
-      fga: {
-        key: 'fga',
-        shortName: 'FGA',
-        displayName: 'FGA MİMARLIK LTD. ŞTİ.',
-        subMeta: 'FGA Mimarlık Bilgisayar Elektronik İnşaat Turizm San. ve Tic. Ltd. Şti. • Ümraniye / İstanbul • MERSİS: 0385010395300018',
-        borderHex: '#4338ca'
-      },
-      y3d: {
-        key: 'y3d',
-        shortName: 'Y3D',
-        displayName: 'YAZILIM 3D BİLGİSAYAR TEKNOLOJİLERİ A.Ş.',
-        subMeta: 'Yazılım 3D Bilgisayar Teknolojileri A.Ş. • Ümraniye / İstanbul • Kurumsal Masraf İcmali',
-        borderHex: '#047857'
+    function detectCompanyFromEmployee(emp) {
+      const email = (emp.email || '').toLowerCase();
+      const companyText = (emp.company || '').toLowerCase();
+      if (email.includes('yazilim3d') || email.includes('y3d') || companyText.includes('yazılım 3d') || companyText.includes('yazilim 3d')) {
+        return 'y3d';
       }
-    };
-
-    const CATEGORIES = [
-      'YEMEK',
-      'AKARYAKIT',
-      'OTOPARK',
-      'ULAŞIM',
-      'KONAKLAMA',
-      'DEMİRBAŞ',
-      'MOTİVASYON',
-      'TEMSİL AĞIRLAMA',
-      'OFİS GENEL GİDERLERİ',
-      'MARKET',
-      'KIRTASİYE',
-      'KARGO/POSTA'
-    ];
-
-    let activeCompany = 'fga';
-    let paymentFilter = 'ALL';
-    let rows = [];
-    let kolayIkEmployees = [];
-    const API_KEY_STORAGE = 'fga_y3d_gemini_ocr_key';
-    const DAILY_LIMIT_STORAGE = 'fga_y3d_gemini_daily_limit';
-    const DAILY_USAGE_STORAGE = 'fga_y3d_gemini_daily_usage';
-    const DEFAULT_DAILY_LIMIT = 200;
-
-    function getDailyLimit() {
-      const val = parseInt(localStorage.getItem(DAILY_LIMIT_STORAGE), 10);
-      return (!isNaN(val) && val > 0) ? val : DEFAULT_DAILY_LIMIT;
+      if (email.includes('fga') || companyText.includes('fga')) {
+        return 'fga';
+      }
+      return null;
     }
 
-    function getTodayUsageCount() {
-      const today = new Date().toISOString().split('T')[0];
+    function setEmployeeFieldsLocked(isLocked) {
+      const fields = document.querySelectorAll('.emp-autofill-field');
+      const ibanEl = document.getElementById('emp-iban');
+      const lockBadge = document.getElementById('emp-auto-lock-badge');
+      fields.forEach(el => {
+        el.readOnly = isLocked;
+        if (isLocked) {
+          el.classList.add('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          el.classList.remove('bg-slate-50');
+        } else {
+          el.classList.remove('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          el.classList.add('bg-slate-50');
+        }
+      });
+      if (ibanEl && isLocked && ibanEl.value.trim()) {
+        ibanEl.readOnly = true;
+        ibanEl.classList.add('bg-slate-100', 'cursor-not-allowed');
+      } else if (ibanEl) {
+        ibanEl.readOnly = false;
+        ibanEl.classList.remove('bg-slate-100', 'cursor-not-allowed');
+      }
+      if (lockBadge) {
+        if (isLocked) lockBadge.classList.remove('hidden');
+        else lockBadge.classList.add('hidden');
+      }
+    }
+
+    function loadKolayIkEmployees() {
       try {
-        const raw = localStorage.getItem(DAILY_USAGE_STORAGE);
-        if (!raw) return 0;
-        const parsed = JSON.parse(raw);
-        return parsed.date === today ? (parseInt(parsed.count, 10) || 0) : 0;
+        const raw = localStorage.getItem(getKolayIkStorageKey());
+        kolayIkEmployees = raw ? JSON.parse(raw) : [];
       } catch (e) {
-        return 0;
+        kolayIkEmployees = [];
+      }
+      renderKolayIkDropdown();
+    }
+
+    function renderKolayIkDropdown() {
+      const pickerBar = document.getElementById('employee-picker-bar');
+      const selectEl = document.getElementById('emp-select-dropdown');
+      const datalistEl = document.getElementById('kolayik-names-datalist');
+      const btnEl = document.getElementById('btn-kolayik-settings');
+      const lblEl = document.getElementById('kolayik-btn-label');
+
+      if (!selectEl || !datalistEl) return;
+
+      if (kolayIkEmployees.length > 0) {
+        pickerBar.classList.remove('hidden');
+        btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-900 bg-sky-100 hover:bg-sky-200 rounded-lg border border-sky-300 transition';
+        lblEl.textContent = `Personeller (${kolayIkEmployees.length})`;
+      } else {
+        pickerBar.classList.add('hidden');
+        btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition';
+        lblEl.textContent = 'Kolay İK Personel';
+      }
+
+      const currentName = (document.getElementById('emp-name')?.value || '').trim().toLowerCase();
+      selectEl.innerHTML = `<option value="">-- Personel Seçiniz (${kolayIkEmployees.length} Kişi) --</option>` +
+        kolayIkEmployees.map((emp, idx) => {
+          const isSelected = currentName && emp.name.toLowerCase() === currentName ? 'selected' : '';
+          return `<option value="${idx}" ${isSelected}>${escapeHtml(emp.name)}${emp.dept ? ' • ' + escapeHtml(emp.dept) : ''}</option>`;
+        }).join('');
+
+      datalistEl.innerHTML = kolayIkEmployees.map(emp =>
+        `<option value="${escapeHtml(emp.name)}">${escapeHtml(emp.dept || '')}</option>`
+      ).join('');
+    }
+
+    function applyKolayIkEmployeeData(emp) {
+      if (!emp) return;
+      document.getElementById('emp-name').value = emp.name || '';
+      document.getElementById('emp-dept').value = emp.dept || '';
+      document.getElementById('emp-phone').value = emp.phone || '';
+      document.getElementById('emp-email').value = emp.email || '';
+      document.getElementById('emp-manager').value = emp.manager || '';
+      if (emp.iban) {
+        document.getElementById('emp-iban').value = emp.iban;
+      }
+      setEmployeeFieldsLocked(true);
+      saveState();
+      updateSignatureNames();
+      showToast(`${emp.name} bilgileri Kolay İK kaydından otomatik dolduruldu.`);
+    }
+
+    function onSelectKolayIkEmployee(indexStr) {
+      if (indexStr === '') {
+        setEmployeeFieldsLocked(false);
+        return;
+      }
+      const emp = kolayIkEmployees[parseInt(indexStr, 10)];
+      applyKolayIkEmployeeData(emp);
+    }
+
+    function onEmpNameInput(val) {
+      saveState();
+      updateSignatureNames();
+      const match = kolayIkEmployees.find(e => e.name.toLowerCase() === (val || '').trim().toLowerCase());
+      if (match) {
+        applyKolayIkEmployeeData(match);
+        renderKolayIkDropdown();
+      } else {
+        setEmployeeFieldsLocked(false);
       }
     }
 
@@ -834,73 +894,36 @@
     function saveKolayIkBulkList() {
       const raw = document.getElementById('kolayik-bulk-textarea').value;
       const parsed = parseEmployeeLines(raw);
-      kolayIkEmployees = parsed;
-      localStorage.setItem(getKolayIkStorageKey(), JSON.stringify(kolayIkEmployees));
-      renderKolayIkDropdown();
+      distributeEmployeesByCompanyEmail(parsed);
       closeKolayIkModal();
-      showToast(`${COMPANIES[activeCompany].shortName} için ${kolayIkEmployees.length} personel kaydedildi.`);
     }
 
-    function importKolayIkCsvFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('kolayik-bulk-textarea').value = reader.result;
-        showToast('Dosya içeriği okundu, kontrol edip Kaydet butonuna basın.');
-      };
-      reader.readAsText(file, 'UTF-8');
-    }
+    function distributeEmployeesByCompanyEmail(allEmployees) {
+      const fgaList = [];
+      const y3dList = [];
 
-    function clearKolayIkEmployees() {
-      kolayIkEmployees = [];
-      localStorage.removeItem(getKolayIkStorageKey());
-      document.getElementById('kolayik-bulk-textarea').value = '';
-      renderKolayIkDropdown();
-      closeKolayIkModal();
-      showToast('Kayıtlı personel listesi temizlendi.');
-    }
-
-    async function fetchKolayIkEmployees() {
-      const token = (document.getElementById('kolayik-api-token').value || '').trim();
-      if (!token) {
-        showToast('Lütfen Kolay İK API Token girin.');
-        return;
-      }
-      localStorage.setItem('fga_y3d_kolayik_token', token);
-      showToast('Kolay İK API bağlantısı deneniyor...');
-
-      try {
-        const res = await fetch('https://api.kolayik.com/v2/person/list', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({ status: 'active' })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const items = json?.data?.items || json?.data || [];
-        if (!Array.isArray(items) || items.length === 0) {
-          throw new Error('Personel kaydı dönmedi');
+      allEmployees.forEach(emp => {
+        const target = detectCompanyFromEmployee(emp);
+        if (target === 'y3d') {
+          y3dList.push(emp);
+        } else if (target === 'fga') {
+          fgaList.push(emp);
+        } else {
+          if (activeCompany === 'y3d') y3dList.push(emp);
+          else fgaList.push(emp);
         }
-        kolayIkEmployees = items.map(p => ({
-          name: `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.fullName || '',
-          dept: p.department?.name || p.title || '',
-          phone: p.mobilePhone || p.workPhone || '',
-          email: p.workEmail || p.email || '',
-          manager: p.manager?.fullName || '',
-          iban: p.iban || ''
-        })).filter(e => e.name);
+      });
 
+      if (fgaList.length > 0 && y3dList.length > 0) {
+        localStorage.setItem(getKolayIkStorageKey('fga'), JSON.stringify(fgaList));
+        localStorage.setItem(getKolayIkStorageKey('y3d'), JSON.stringify(y3dList));
+        loadKolayIkEmployees();
+        showToast(`E-posta adreslerine göre ayrıldı: FGA (${fgaList.length} kişi), Yazılım 3D (${y3dList.length} kişi).`);
+      } else {
+        kolayIkEmployees = allEmployees;
         localStorage.setItem(getKolayIkStorageKey(), JSON.stringify(kolayIkEmployees));
         renderKolayIkDropdown();
-        closeKolayIkModal();
-        showToast(`Kolay İK'dan ${kolayIkEmployees.length} aktif personel çekildi!`);
-      } catch (err) {
-        console.warn('Kolay İK doğrudan tarayıcı erişimi CORS/yetki hatası:', err);
-        showToast('Tarayıcı güvenliği (CORS) doğrudan bağlantıyı engelledi; 2. Yöntem ile CSV/Excel yapıştırabilirsiniz.');
+        showToast(`${COMPANIES[activeCompany].shortName} için ${kolayIkEmployees.length} personel kaydedildi.`);
       }
     }
 
@@ -1490,18 +1513,19 @@
                   note: item.not || '',
                   imageBase64: croppedDataUrl
                 }));
-                totalExtracted++;
-              }
-            } else {
-              rows.push(createRowObject({
-                vendor: file.name.replace(/\.[^/.]+$/, ''),
-                note: 'Görsel eklendi - tutarları kontrol ediniz',
-                imageBase64: pageDataUrl
-              }));
-              totalExtracted++;
-            }
-          }
-        } catch (err) {
+        const allParsed = items.map(p => ({
+          name: `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.fullName || '',
+          dept: p.department?.name || p.title || '',
+          phone: p.mobilePhone || p.workPhone || '',
+          email: p.workEmail || p.email || '',
+          manager: p.manager?.fullName || '',
+          iban: p.iban || '',
+          company: p.company?.name || p.unit?.name || ''
+        })).filter(e => e.name);
+
+        distributeEmployeesByCompanyEmail(allParsed);
+        closeKolayIkModal();
+      } catch (err) {
           console.error('Dosya okuma hatası:', err);
         }
       }
@@ -1746,6 +1770,9 @@ KESİN KURALLAR:
         document.getElementById('general-note').value = data.generalNote || '';
         document.getElementById('emp-iban').value = data.empIban || '';
         rows = Array.isArray(data.rows) ? data.rows : [];
+        const matchedEmp = kolayIkEmployees.find(e => e.name.toLowerCase() === (data.empName || '').trim().toLowerCase());
+        setEmployeeFieldsLocked(Boolean(matchedEmp));
+        renderKolayIkDropdown();
         renderTable();
       } catch (e) {
         rows = [];
