@@ -202,14 +202,12 @@
       <!-- SAYFA 1: ANA İCMAL TABLOSU, KATEGORİ ÖZETİ VE İMZA BLOKLARI -->
       <div id="pdf-page-1" class="space-y-4 bg-white">
 
-      <!-- 1. BAŞLIK VE ÜST BİLGİ SATIRLARI (EXCEL R1 - R4 BİREBİR) -->
+      <!-- 1. BAŞLIK VE ÜST BİLGİ SATIRLARI -->
       <div class="border border-slate-400">
-        <!-- Satır 1: Ana Başlık (Çıktı dostu açık arka plan) -->
         <div id="excel-title-bar" class="bg-slate-100 text-slate-900 text-center py-2 px-3 font-extrabold text-xs sm:text-sm tracking-wide border-b-2 border-indigo-700">
           PERAKENDE SATIŞ VESİKALARI İLE TEVSİK EDİLEN GİDERLER İCMALİ
         </div>
 
-        <!-- Satır 2: Firma Adı ve Form Tarihi -->
         <div class="grid grid-cols-1 md:grid-cols-12 text-xs bg-slate-50/70 border-b border-slate-300">
           <div class="md:col-span-6 flex items-center border-b md:border-b-0 md:border-r border-slate-300 px-2.5 py-1.5 gap-2">
             <span class="font-bold text-slate-700 whitespace-nowrap">FİRMA ADI :</span>
@@ -228,7 +226,7 @@
           </div>
         </div>
 
-        <!-- Satır 3: Formu Dolduran Personelin Detaylı Bilgileri -->
+        <!-- Formu Dolduran Personelin Detaylı Bilgileri -->
         <div class="bg-white px-2.5 py-2 border-b border-slate-300">
           <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">
             FORMU DOLDURAN PERSONEL BİLGİLERİ
@@ -266,7 +264,6 @@
           </div>
         </div>
 
-        <!-- Alt Bilgi Satırı: Şirket Resmi Detayı + Alınan Avans -->
         <div class="grid grid-cols-1 md:grid-cols-12 text-[11px] bg-slate-50/40 px-2.5 py-1 gap-2 items-center">
           <div class="md:col-span-8 text-slate-500 truncate" id="company-sub-meta">
             Site Mah. Baha Sk. Koza Place No: 2 İç Kapı No: 118 Ümraniye / İstanbul • MERSİS: 0385010395300018
@@ -279,11 +276,10 @@
         </div>
       </div>
 
-      <!-- 2. ANA İCMAL TABLOSU (EXCEL R5 - R39 SÜTUN YAPISI BİREBİR) -->
+      <!-- 2. ANA İCMAL TABLOSU -->
       <div class="overflow-x-auto">
         <table class="excel-grid w-full border-collapse text-[11px]">
           <thead>
-            <!-- Üst Grup Başlıkları (KDV %1 | KDV %10 | KDV %20) -->
             <tr class="font-extrabold text-center text-slate-800">
               <th colspan="5" class="bg-slate-50 py-1.5 px-2 text-left text-slate-700">BELGE VE HARCAMA BİLGİLERİ</th>
               <th colspan="3" class="bg-sky-50 text-sky-900 py-1.5 px-1">KDV %1</th>
@@ -291,7 +287,6 @@
               <th colspan="3" class="bg-emerald-50 text-emerald-900 py-1.5 px-1">KDV %20</th>
               <th colspan="3" class="bg-slate-50 py-1.5 px-1 text-slate-700">ÖDEME & NOTLAR</th>
             </tr>
-            <!-- Sütun Başlıkları -->
             <tr class="bg-slate-100 font-bold text-slate-800 text-center">
               <th class="py-1.5 px-1 w-7">SIRA</th>
               <th class="py-1.5 px-1.5 w-24">TARİH</th>
@@ -299,17 +294,14 @@
               <th class="py-1.5 px-1.5 w-20">NO</th>
               <th class="py-1.5 px-1.5 w-36">TÜRÜ</th>
 
-              <!-- KDV %1 -->
               <th class="py-1.5 px-1 w-20 bg-sky-50/70">ARA TOPLAM</th>
               <th class="py-1.5 px-1 w-16 bg-sky-50/70">KDV</th>
               <th class="py-1.5 px-1 w-20 bg-sky-100/80 text-sky-950">GENEL TOPLAM</th>
 
-              <!-- KDV %10 -->
               <th class="py-1.5 px-1 w-20 bg-amber-50/70">ARA TOPLAM</th>
               <th class="py-1.5 px-1 w-16 bg-amber-50/70">KDV</th>
               <th class="py-1.5 px-1 w-20 bg-amber-100/80 text-amber-950">GENEL TOPLAM</th>
 
-              <!-- KDV %20 -->
               <th class="py-1.5 px-1 w-20 bg-emerald-50/70">ARA TOPLAM</th>
               <th class="py-1.5 px-1 w-16 bg-emerald-50/70">KDV</th>
               <th class="py-1.5 px-1 w-20 bg-emerald-100/80 text-emerald-950">GENEL TOPLAM</th>
@@ -321,26 +313,21 @@
           </thead>
 
           <tbody id="expense-tbody" class="divide-y divide-slate-300">
-            <!-- Satırlar JavaScript ile render edilir -->
           </tbody>
 
-          <!-- Alt Toplam Satırı (Excel R39) -->
           <tfoot>
             <tr class="bg-slate-100 font-extrabold text-slate-900 text-[11px]">
               <td colspan="5" class="py-2 px-2.5 text-right tracking-wide">
                 TOPLAM (<span id="row-count-badge">0</span> BELGE) :
               </td>
-              <!-- %1 Toplam -->
               <td id="sum-kdv1-base" class="py-2 px-1 text-right font-mono bg-sky-50">0,00</td>
               <td id="sum-kdv1-vat" class="py-2 px-1 text-right font-mono bg-sky-50">0,00</td>
               <td id="sum-kdv1-gross" class="py-2 px-1 text-right font-mono bg-sky-100 text-sky-950">0,00</td>
 
-              <!-- %10 Toplam -->
               <td id="sum-kdv10-base" class="py-2 px-1 text-right font-mono bg-amber-50">0,00</td>
               <td id="sum-kdv10-vat" class="py-2 px-1 text-right font-mono bg-amber-50">0,00</td>
               <td id="sum-kdv10-gross" class="py-2 px-1 text-right font-mono bg-amber-100 text-amber-950">0,00</td>
 
-              <!-- %20 Toplam -->
               <td id="sum-kdv20-base" class="py-2 px-1 text-right font-mono bg-emerald-50">0,00</td>
               <td id="sum-kdv20-vat" class="py-2 px-1 text-right font-mono bg-emerald-50">0,00</td>
               <td id="sum-kdv20-gross" class="py-2 px-1 text-right font-mono bg-emerald-100 text-emerald-950">0,00</td>
@@ -354,10 +341,9 @@
         </table>
       </div>
 
-      <!-- 3. KATEGORİ ÖZET TABLOSU + MAHSUP & ONAY İMZA BLOKLARI (EXCEL R7-R19 VE R41-R44) -->
+      <!-- 3. KATEGORİ ÖZET TABLOSU + MAHSUP & ONAY İMZA BLOKLARI -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1 items-start">
 
-        <!-- Sol Taraf: 12 Sabit Kategori Özeti (Excel R-S Sütunları Birebir) -->
         <div class="lg:col-span-5">
           <table class="excel-grid w-full border-collapse text-[11px]">
             <thead>
@@ -367,7 +353,6 @@
               </tr>
             </thead>
             <tbody id="category-summary-tbody">
-              <!-- 12 kategori otomatik hesaplanır -->
             </tbody>
             <tfoot>
               <tr class="bg-slate-100 font-extrabold text-slate-900">
@@ -378,9 +363,7 @@
           </table>
         </div>
 
-        <!-- Sağ Taraf: Nakit / K.K. Kırılımı, Genel Personel Notu ve Excel R41-R44 Onay İmzaları -->
         <div class="lg:col-span-7 flex flex-col justify-between gap-4">
-          <!-- Özet Mahsup Kutusu + Personel Genel Notu & IBAN -->
           <div class="border border-slate-400 rounded-lg p-3 bg-white space-y-2.5 text-xs">
             <div class="font-extrabold text-slate-800 border-b border-slate-200 pb-1 flex items-center justify-between">
               <span>İCMAL KONTROL & MAHSUP ÖZETİ</span>
@@ -401,7 +384,6 @@
               </div>
             </div>
 
-            <!-- Personel Genel Notu & IBAN Alanı -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
               <div class="sm:col-span-8">
                 <label for="general-note" class="block text-[10px] font-bold text-slate-600 mb-0.5">
@@ -427,7 +409,6 @@
             </div>
           </div>
 
-          <!-- Excel R41 - R44 Onay İmza Blokları Birebir -->
           <table class="excel-grid w-full border-collapse text-[11px]">
             <thead>
               <tr class="bg-slate-100 font-bold text-slate-800 text-center">
@@ -467,7 +448,7 @@
 
       </div><!-- /#pdf-page-1 -->
 
-      <!-- 4. EKLENEN FİŞ / FATURA GÖRSELLERİ (PDF'TE OTOMATİK 2. SAYFADA ÇIKAR) -->
+      <!-- 4. EKLENEN FİŞ / FATURA GÖRSELLERİ -->
       <div id="receipts-gallery-section" class="hidden page-break-before pt-4 border-t-2 border-slate-300">
         <div class="flex items-center justify-between mb-3">
           <div>
@@ -479,7 +460,6 @@
           <span id="gallery-count-badge" class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded border border-slate-300">0 Belge</span>
         </div>
         <div id="receipts-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          <!-- Kırpılmış veya tekil fiş görselleri -->
         </div>
       </div>
 
@@ -501,7 +481,7 @@
     </div>
   </div>
 
-  <!-- PDF ÖNİZLEME & İNDİRME MODALI (IFRAME / POP-UP ENGELİNİ AŞAR) -->
+  <!-- PDF ÖNİZLEME & İNDİRME MODALI -->
   <div id="pdf-preview-modal" onclick="closePdfModal()" class="no-print hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-5xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
       <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -577,12 +557,10 @@
   </div>
 
   <script>
-    // PDF.js worker ayarı
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    // Şirket Sabitleri
     const COMPANIES = {
       fga: {
         key: 'fga',
@@ -600,7 +578,6 @@
       }
     };
 
-    // Excel'deki 12 Sabit Kategori (R7 - R18 birebir)
     const CATEGORIES = [
       'YEMEK',
       'AKARYAKIT',
@@ -617,7 +594,7 @@
     ];
 
     let activeCompany = 'fga';
-    let paymentFilter = 'ALL'; // 'ALL' | 'NAKİT' | 'K.K.'
+    let paymentFilter = 'ALL';
     let rows = [];
     const API_KEY_STORAGE = 'fga_y3d_gemini_ocr_key';
 
@@ -669,7 +646,6 @@
       showToast('Kayıtlı API anahtarı silindi.');
     }
 
-    // Başlangıç
     window.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
       const paramCompany = (urlParams.get('sirket') || '').toLowerCase();
@@ -679,7 +655,6 @@
         activeCompany = 'fga';
       }
 
-      // URL parametresi ile gelen API anahtarı varsa otomatik kaydet ve URL'den temizle
       const urlKey = (urlParams.get('key') || '').trim();
       if (urlKey) {
         localStorage.setItem(API_KEY_STORAGE, urlKey);
@@ -795,7 +770,6 @@
       saveState();
     }
 
-    // Excel formülü birebir: Ara Toplam = Genel Toplam / (1 + oran), KDV = Genel Toplam - Ara Toplam
     function calcVatSplit(gross, rate, customVat = null) {
       const g = parseFloat(gross) || 0;
       if (g <= 0) return { base: 0, vat: 0, gross: 0 };
@@ -831,7 +805,6 @@
 
       if (field === 'kdv1Gross' || field === 'kdv10Gross' || field === 'kdv20Gross') {
         row[field] = parseFloat(value) || 0;
-        // Tutar elle değiştirildiğinde özel KDV override'ını sıfırla ki oran yeniden hesaplansın
         if (field === 'kdv1Gross') row.kdv1VatCustom = null;
         if (field === 'kdv10Gross') row.kdv10VatCustom = null;
         if (field === 'kdv20Gross') row.kdv20VatCustom = null;
@@ -894,7 +867,6 @@
               </select>
             </td>
 
-            <!-- KDV %1 -->
             <td class="py-1 px-1 text-right font-mono text-slate-500 bg-sky-50/30">${s1.gross > 0 ? formatNum(s1.base) : ''}</td>
             <td class="py-1 px-1 text-right font-mono text-slate-500 bg-sky-50/30">
               ${s1.gross > 0
@@ -908,7 +880,6 @@
                 class="w-full text-right bg-transparent font-mono font-bold text-[11px] text-sky-950 focus:outline-none" />
             </td>
 
-            <!-- KDV %10 -->
             <td class="py-1 px-1 text-right font-mono text-slate-500 bg-amber-50/30">${s10.gross > 0 ? formatNum(s10.base) : ''}</td>
             <td class="py-1 px-1 text-right font-mono text-slate-500 bg-amber-50/30">
               ${s10.gross > 0
@@ -922,7 +893,6 @@
                 class="w-full text-right bg-transparent font-mono font-bold text-[11px] text-amber-950 focus:outline-none" />
             </td>
 
-            <!-- KDV %20 -->
             <td class="py-1 px-1 text-right font-mono text-slate-500 bg-emerald-50/30">${s20.gross > 0 ? formatNum(s20.base) : ''}</td>
             <td class="py-1 px-1 text-right font-mono text-slate-500 bg-emerald-50/30">
               ${s20.gross > 0
@@ -936,7 +906,6 @@
                 class="w-full text-right bg-transparent font-mono font-bold text-[11px] text-emerald-950 focus:outline-none" />
             </td>
 
-            <!-- Ödeme Şekli -->
             <td class="py-1 px-1 text-center">
               <select onchange="updateRowField('${row.id}', 'paymentMethod', this.value)"
                 class="bg-transparent text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer">
@@ -945,14 +914,12 @@
               </select>
             </td>
 
-            <!-- Notlar -->
             <td class="py-1 px-1.5">
               <input type="text" value="${escapeHtml(row.note)}" placeholder="Açıklama / Proje..."
                 oninput="updateRowField('${row.id}', 'note', this.value)"
                 class="w-full bg-transparent text-[11px] text-slate-700 focus:outline-none" />
             </td>
 
-            <!-- Fiş Görseli / Sil -->
             <td class="no-print py-1 px-1 text-center">
               <div class="inline-flex items-center justify-center gap-1">
                 ${row.imageBase64
@@ -1006,7 +973,6 @@
         }
       });
 
-      // Tüm satırlardan Nakit vs K.K. toplamı
       let allCash = 0, allCC = 0;
       rows.forEach(r => {
         const rt = (parseFloat(r.kdv1Gross) || 0) + (parseFloat(r.kdv10Gross) || 0) + (parseFloat(r.kdv20Gross) || 0);
@@ -1035,7 +1001,6 @@
       document.getElementById('grand-total-inline').textContent = `${formatNum(grandTotal)} ₺`;
       document.getElementById('category-grand-total').textContent = `${formatNum(grandTotal)} ₺`;
 
-      // 12 Kategori tablosu
       const catTbody = document.getElementById('category-summary-tbody');
       catTbody.innerHTML = CATEGORIES.map(cat => `
         <tr class="${catTotals[cat] > 0 ? 'bg-amber-50/40 font-bold text-slate-900' : 'text-slate-600'}">
@@ -1114,17 +1079,19 @@
       }
     }
 
-    // =========================================================================
-    // ÇOKLU FİŞ / FATURA GÖRSEL VE PDF OKUMA (GEMINI VISION + BOUNDING BOX CROP)
-    // =========================================================================
     async function handleFilesUpload(fileList) {
       if (!fileList || fileList.length === 0) return;
+
+      if (!getActiveApiKey()) {
+        showToast('Otomatik okuma için önce üstten OCR API Anahtarı tanımlayın.');
+        openApiModal();
+        return;
+      }
 
       const statusBar = document.getElementById('ai-status-bar');
       const statusText = document.getElementById('ai-status-text');
       statusBar.classList.remove('hidden');
 
-      // İlk boş ve verisiz satır varsa temizle
       if (rows.length === 1 && !rows[0].vendor && rows[0].kdv1Gross === 0 && rows[0].kdv10Gross === 0 && rows[0].kdv20Gross === 0 && !rows[0].imageBase64) {
         rows = [];
       }
@@ -1151,7 +1118,6 @@
                   croppedDataUrl = await cropImageByBox2D(pageDataUrl, item.box_2d);
                 }
 
-                // Dip toplam doğrulama ve KDV kırılım eşitleme
                 let k1 = parseFloat(item.kdv1Toplam) || 0;
                 let k10 = parseFloat(item.kdv10Toplam) || 0;
                 let k20 = parseFloat(item.kdv20Toplam) || 0;
@@ -1162,12 +1128,10 @@
                   const sumParts = Math.round((k1 + k10 + k20) * 100) / 100;
                   const diff = Math.round((dipToplam - sumParts) * 100) / 100;
                   if (Math.abs(diff) > 0.009) {
-                    // Fark varsa en büyük KDV grubuna (veya kategoriye uygun olana) ekle/düzelt
                     if (k1 >= k10 && k1 >= k20 && k1 > 0) k1 = Math.max(0, Math.round((k1 + diff) * 100) / 100);
                     else if (k10 >= k1 && k10 >= k20 && k10 > 0) k10 = Math.max(0, Math.round((k10 + diff) * 100) / 100);
                     else if (k20 > 0) k20 = Math.max(0, Math.round((k20 + diff) * 100) / 100);
                     else {
-                      // Hiçbiri dolu değilse kategoriye göre varsayılan KDV grubuna ata
                       if (item.kategori === 'YEMEK' || item.kategori === 'KONAKLAMA') k10 = dipToplam;
                       else if (item.kategori === 'MARKET') k1 = dipToplam;
                       else k20 = dipToplam;
@@ -1175,7 +1139,6 @@
                   }
                 }
 
-                // Fiş üzerinde basılı toplam KDV varsa tek oranlı fişlerde doğrudan KDV tutarını da eşitle
                 let k1VatCustom = null, k10VatCustom = null, k20VatCustom = null;
                 const activeBuckets = [k1 > 0, k10 > 0, k20 > 0].filter(Boolean).length;
                 if (activeBuckets === 1 && !isNaN(basiliToplamKdv) && basiliToplamKdv > 0) {
@@ -1202,7 +1165,6 @@
                 totalExtracted++;
               }
             } else {
-              // Yapay zekâ yanıt veremezse görseli manuel giriş için ekle
               rows.push(createRowObject({
                 vendor: file.name.replace(/\.[^/.]+$/, ''),
                 note: 'Görsel eklendi - tutarları kontrol ediniz',
@@ -1241,7 +1203,6 @@
       }
     }
 
-    // Görsel veya çok sayfalı PDF dosyasını sayfa bazında JPEG DataURL dizisine çevirir
     async function extractPageImagesFromFile(file) {
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         const arrayBuffer = await file.arrayBuffer();
@@ -1256,26 +1217,22 @@
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           await page.render({ canvasContext: ctx, viewport }).promise;
-          pageDataUrls.push(canvas.toDataURL('image/jpeg', 0.88));
+          pageDataUrls.push(canvas.toDataURL('image/jpeg', 0.92));
         }
         return pageDataUrls;
       } else {
-        const rawDataUrl = await readFileAsDataURL(file);
-        const compressed = await resizeImageDataUrl(rawDataUrl, 1800);
+        const rawDataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const compressed = await resizeImageDataUrl(rawDataUrl, 2200);
         return [compressed];
       }
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function resizeImageDataUrl(dataUrl, maxDim = 1800) {
+    function resizeImageDataUrl(dataUrl, maxDim) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -1283,10 +1240,10 @@
           let h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) {
-              h = Math.round((h * maxDim) / w);
+              h = Math.round(h * (maxDim / w));
               w = maxDim;
             } else {
-              w = Math.round((w * maxDim) / h);
+              w = Math.round(w * (maxDim / h));
               h = maxDim;
             }
           }
@@ -1295,179 +1252,167 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.88));
+          resolve(canvas.toDataURL('image/jpeg', 0.9));
         };
-        img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
       });
     }
 
-    // box_2d [ymin, xmin, ymax, xmax] (0-1000 ölçeğinde) kullanarak tek fotoğraftaki her fişi ayrı kırpar
     function cropImageByBox2D(dataUrl, box2d) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const [ymin, xmin, ymax, xmax] = box2d;
-          const pad = 12; // 0-1000 ölçeğinde küçük kenar payı
-          const sy = Math.max(0, ((ymin - pad) / 1000) * img.height);
-          const sx = Math.max(0, ((xmin - pad) / 1000) * img.width);
-          const ey = Math.min(img.height, ((ymax + pad) / 1000) * img.height);
-          const ex = Math.min(img.width, ((xmax + pad) / 1000) * img.width);
+          const pad = 15;
+          const y1 = Math.max(0, ymin - pad);
+          const x1 = Math.max(0, xmin - pad);
+          const y2 = Math.min(1000, ymax + pad);
+          const x2 = Math.min(1000, xmax + pad);
 
-          const sw = Math.max(40, ex - sx);
-          const sh = Math.max(40, ey - sy);
+          const sx = Math.round((x1 / 1000) * img.width);
+          const sy = Math.round((y1 / 1000) * img.height);
+          const sw = Math.max(20, Math.round(((x2 - x1) / 1000) * img.width));
+          const sh = Math.max(20, Math.round(((y2 - y1) / 1000) * img.height));
 
           const canvas = document.createElement('canvas');
           canvas.width = sw;
           canvas.height = sh;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-          resolve(canvas.toDataURL('image/jpeg', 0.88));
+          resolve(canvas.toDataURL('image/jpeg', 0.92));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
       });
     }
 
-    // Gemini Vision API ile sayfadaki TÜM fişleri dizi halinde çıkarma
-    async function analyzePageWithGemini(imageDataUrl) {
+    async function analyzePageWithGemini(dataUrl) {
+      const base64Data = dataUrl.split(',')[1];
       const apiKey = getActiveApiKey();
-      const base64Data = imageDataUrl.split(',')[1];
-      const mimeType = imageDataUrl.substring(imageDataUrl.indexOf(':') + 1, imageDataUrl.indexOf(';')) || 'image/jpeg';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      const prompt = `Sen Türkiye vergi mevzuatı ve perakende satış fişi / e-Arşiv fatura okuma uzmanısın.
-Bu görselde TEK BİR fiş/fatura olabileceği gibi, yan yana veya alt alta dizilmiş BİRDEN FAZLA fiş/fatura da bulunabilir.
-Görevin: Görseldeki HER BİR fiş veya faturayı ayrı ayrı tespit etmek ve tamamını bir JSON dizisi olarak döndürmektir.
+      const promptText = `
+Bu görselde Türkiye'de düzenlenmiş 1 veya yan yana/alt alta duran BİRDEN FAZLA perakende satış fişi, POS slipi veya e-Arşiv fatura bulunabilir.
+Görseldeki HER BİR ayrı fişi/faturayı tek tek tespit et ve aşağıdaki JSON formatında dizi (array) olarak döndür:
 
-ÖNEMLİ DİP TOPLAM VE KDV DOĞRULAMA KURALLARI:
-1. Her fişin en altındaki nihai basılı toplam tutarı ("TOPLAM", "GENEL TOPLAM", "ÖDENECEK TUTAR") kuruşu kuruşuna oku ve "dipToplam" alanına yaz.
-2. Fişin altındaki basılı toplam KDV tutarını ("TOPKDV", "TOPLAM KDV") oku ve "toplamKdv" alanına yaz.
-3. Fişte farklı KDV oranlı ürünler varsa (%1, %10, %20), her oranın KDV DAHİL genel toplamını "kdv1Toplam", "kdv10Toplam", "kdv20Toplam" alanlarına yaz.
-4. KRİTİK KONTROL: kdv1Toplam + kdv10Toplam + kdv20Toplam toplamı MUTLAKA "dipToplam" değerine kuruşu kuruşuna EŞİT olmalıdır! Tek tek satırları toplarken eksik veya fazla okumadığından emin olmak için en alttaki "TOPLAM" satırını baz al.
-5. Her fişin görsel üzerindeki konumunu 0-1000 normalize koordinatlarıyla "box_2d": [ymin, xmin, ymax, xmax] olarak döndür.
+[
+  {
+    "box_2d": [ymin, xmin, ymax, xmax],
+    "tarih": "YYYY-MM-DD",
+    "kimdenAlindigi": "Satıcı / İşyeri Kısa Unvanı",
+    "belgeNo": "Fiş No veya Fatura No",
+    "kategori": "YEMEK | AKARYAKIT | OTOPARK | ULAŞIM | KONAKLAMA | DEMİRBAŞ | MOTİVASYON | TEMSİL AĞIRLAMA | OFİS GENEL GİDERLERİ | MARKET | KIRTASİYE | KARGO/POSTA",
+    "dipToplam": 0.00,
+    "toplamKdv": 0.00,
+    "kdv1Toplam": 0.00,
+    "kdv10Toplam": 0.00,
+    "kdv20Toplam": 0.00,
+    "odemeSekli": "K.K. veya NAKİT",
+    "not": "Kısa içerik özeti"
+  }
+]
 
-Sadece aşağıdaki JSON formatında yanıt ver (başka açıklama yazma):
-{
-  "receipts": [
-    {
-      "box_2d": [ymin, xmin, ymax, xmax],
-      "tarih": "YYYY-AA-GG",
-      "kimdenAlindigi": "Satıcı veya firma ünvanı",
-      "belgeNo": "Fiş No veya Fatura No",
-      "kategori": "Sadece şu listeden biri: YEMEK, AKARYAKIT, OTOPARK, ULAŞIM, KONAKLAMA, DEMİRBAŞ, MOTİVASYON, TEMSİL AĞIRLAMA, OFİS GENEL GİDERLERİ, MARKET, KIRTASİYE, KARGO/POSTA",
-      "dipToplam": 0.00,
-      "toplamKdv": 0.00,
-      "kdv1Toplam": 0.00,
-      "kdv10Toplam": 0.00,
-      "kdv20Toplam": 0.00,
-      "odemeSekli": "K.K. veya NAKİT",
-      "not": "Kısa harcama özeti"
-    }
-  ]
-}`;
+KESİN KURALLAR:
+1. "box_2d" koordinatlarını 0-1000 ölçeğinde [ymin, xmin, ymax, xmax] olarak tam fişi kapsayacak şekilde ver.
+2. "dipToplam": Fişin en altındaki nihai ÖDENECEK / GENEL TOPLAM tutarıdır (KDV dahil).
+3. "toplamKdv": Fişin altındaki basılı TOPKDV / TOPLAM KDV tutarıdır.
+4. "kdv1Toplam", "kdv10Toplam", "kdv20Toplam" alanlarına KDV DAHİL BRÜT tutarları yaz ve bu üçünün toplamı KESİNLİKLE "dipToplam" değerine eşit olsun!
+5. Fişte tek KDV oranı varsa ilgili oranın brüt toplamına doğrudan "dipToplam" değerini yaz.
+6. Ödeme yöntemi kredi kartı / banka kartı / temassız / POS ise "K.K.", nakit ise "NAKİT" yaz.
+7. Sadece geçerli saf JSON dizisi döndür, başka hiçbir açıklama yazma.
+`;
 
       try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        const response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{
               parts: [
-                { text: prompt },
-                { inlineData: { mimeType, data: base64Data } }
+                { text: promptText },
+                { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
               ]
             }],
             generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.1
+              temperature: 0.1,
+              responseMimeType: 'application/json'
             }
           })
         });
 
-        if (!response.ok) return [];
-        const data = await response.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        if (!response.ok) {
+          throw new Error(`API Hatası: ${response.status}`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
         const parsed = JSON.parse(rawText);
-        return Array.isArray(parsed.receipts) ? parsed.receipts : [];
-      } catch (e) {
-        console.warn('Gemini analiz hatası:', e);
+        return Array.isArray(parsed) ? parsed : [parsed];
+      } catch (err) {
+        console.error('Gemini OCR hatası:', err);
+        showToast('Fiş okuma sırasında API hatası oluştu; anahtarınızı kontrol edin.');
         return [];
       }
     }
 
     // =========================================================================
-    // YEREL KAYIT, ÖRNEK VERİ, CSV VE YAZICI DOSTU PDF ÇIKTISI
+    // YEREL DEPOLAMA, ÖRNEK VERİ VE TEMİZLEME
     // =========================================================================
     function getStorageKey() {
-      return `masraf_icmal_v2_${activeCompany}`;
+      return `fga_y3d_masraf_icmali_v2_${activeCompany}`;
     }
 
     function saveState() {
       try {
-        const state = {
-          empName: document.getElementById('emp-name').value || '',
-          empDept: document.getElementById('emp-dept').value || '',
-          empPhone: document.getElementById('emp-phone').value || '',
-          empEmail: document.getElementById('emp-email').value || '',
-          empManager: document.getElementById('emp-manager').value || '',
-          formDate: document.getElementById('form-date').value || '',
-          advanceAmount: document.getElementById('advance-amount').value || '0',
-          generalNote: document.getElementById('general-note').value || '',
-          empIban: document.getElementById('emp-iban').value || '',
-          rows: rows.map(r => ({ ...r, isScanning: false }))
+        const payload = {
+          formDate: document.getElementById('form-date').value,
+          empName: document.getElementById('emp-name').value,
+          empDept: document.getElementById('emp-dept').value,
+          empPhone: document.getElementById('emp-phone').value,
+          empEmail: document.getElementById('emp-email').value,
+          empManager: document.getElementById('emp-manager').value,
+          advanceAmount: document.getElementById('advance-amount').value,
+          generalNote: document.getElementById('general-note').value,
+          empIban: document.getElementById('emp-iban').value,
+          rows
         };
-        localStorage.setItem(getStorageKey(), JSON.stringify(state));
+        localStorage.setItem(getStorageKey(), JSON.stringify(payload));
       } catch (e) {
-        // Görsel boyutu localStorage sınırını aşarsa görselsiz kaydet
-        try {
-          const lightState = {
-            empName: document.getElementById('emp-name').value || '',
-            empDept: document.getElementById('emp-dept').value || '',
-            empPhone: document.getElementById('emp-phone').value || '',
-            empEmail: document.getElementById('emp-email').value || '',
-            empManager: document.getElementById('emp-manager').value || '',
-            formDate: document.getElementById('form-date').value || '',
-            advanceAmount: document.getElementById('advance-amount').value || '0',
-            generalNote: document.getElementById('general-note').value || '',
-            empIban: document.getElementById('emp-iban').value || '',
-            rows: rows.map(r => ({ ...r, imageBase64: null, isScanning: false }))
-          };
-          localStorage.setItem(getStorageKey(), JSON.stringify(lightState));
-        } catch (err2) {}
+        console.warn('LocalStorage kayıt limiti aşıldı:', e);
       }
     }
 
     function loadSavedState() {
+      const raw = localStorage.getItem(getStorageKey());
+      if (!raw) {
+        rows = [];
+        document.getElementById('emp-name').value = '';
+        document.getElementById('emp-dept').value = '';
+        document.getElementById('emp-phone').value = '';
+        document.getElementById('emp-email').value = '';
+        document.getElementById('emp-manager').value = '';
+        document.getElementById('advance-amount').value = '0';
+        document.getElementById('general-note').value = '';
+        document.getElementById('emp-iban').value = '';
+        renderTable();
+        return;
+      }
+
       try {
-        const raw = localStorage.getItem(getStorageKey());
-        if (!raw) {
-          rows = [];
-          document.getElementById('emp-name').value = '';
-          document.getElementById('emp-dept').value = '';
-          document.getElementById('emp-phone').value = '';
-          document.getElementById('emp-email').value = '';
-          document.getElementById('emp-manager').value = '';
-          document.getElementById('advance-amount').value = '0';
-          document.getElementById('general-note').value = '';
-          document.getElementById('emp-iban').value = '';
-          renderTable();
-          return;
-        }
-        const st = JSON.parse(raw);
-        document.getElementById('emp-name').value = st.empName || '';
-        document.getElementById('emp-dept').value = st.empDept || '';
-        document.getElementById('emp-phone').value = st.empPhone || '';
-        document.getElementById('emp-email').value = st.empEmail || '';
-        document.getElementById('emp-manager').value = st.empManager || '';
-        if (st.formDate) document.getElementById('form-date').value = st.formDate;
-        document.getElementById('advance-amount').value = st.advanceAmount || '0';
-        document.getElementById('general-note').value = st.generalNote || '';
-        document.getElementById('emp-iban').value = st.empIban || '';
-        rows = Array.isArray(st.rows) ? st.rows.map(r => createRowObject(r)) : [];
-        if (rows.length === 0) rows.push(createRowObject());
+        const data = JSON.parse(raw);
+        if (data.formDate) document.getElementById('form-date').value = data.formDate;
+        document.getElementById('emp-name').value = data.empName || '';
+        document.getElementById('emp-dept').value = data.empDept || '';
+        document.getElementById('emp-phone').value = data.empPhone || '';
+        document.getElementById('emp-email').value = data.empEmail || '';
+        document.getElementById('emp-manager').value = data.empManager || '';
+        document.getElementById('advance-amount').value = data.advanceAmount || '0';
+        document.getElementById('general-note').value = data.generalNote || '';
+        document.getElementById('emp-iban').value = data.empIban || '';
+        rows = Array.isArray(data.rows) ? data.rows : [];
         renderTable();
       } catch (e) {
-        rows = [createRowObject()];
+        rows = [];
         renderTable();
       }
     }
@@ -1475,77 +1420,68 @@ Sadece aşağıdaki JSON formatında yanıt ver (başka açıklama yazma):
     function loadDemoData() {
       const today = document.getElementById('form-date').value || new Date().toISOString().split('T')[0];
       document.getElementById('emp-name').value = 'Ahmet Yılmaz';
-      document.getElementById('emp-dept').value = 'Satış & İş Geliştirme';
+      document.getElementById('emp-dept').value = 'Kurumsal Satış';
       document.getElementById('emp-phone').value = '0532 555 44 33';
-      document.getElementById('emp-email').value = 'ahmet.yilmaz@fga.com.tr';
-      document.getElementById('emp-manager').value = 'Gürdal Atlamaz';
+      document.getElementById('emp-email').value = activeCompany === 'fga' ? 'ahmet.yilmaz@fga.com.tr' : 'ahmet.yilmaz@yazilim3d.com.tr';
+      document.getElementById('emp-manager').value = 'Mehmet Demir';
       document.getElementById('advance-amount').value = '1000';
-      document.getElementById('general-note').value = 'Müşteri ziyareti ve saha toplantısı kapsamındaki harcamalar.';
-      document.getElementById('emp-iban').value = 'TR12 0006 2000 0001 2345 6789 01';
+      document.getElementById('general-note').value = 'Ankara müşteri ziyareti ve saha toplantısı harcamaları.';
+      document.getElementById('emp-iban').value = 'TR12 0006 2000 1230 0006 2987 65';
+
       rows = [
         createRowObject({
           date: today,
-          vendor: 'Köfteci Yusuf A.Ş.',
-          docNo: '0042',
-          category: 'YEMEK',
-          kdv10Gross: 440,
-          paymentMethod: 'K.K.',
-          note: 'Müşteri öğle yemeği'
-        }),
-        createRowObject({
-          date: today,
-          vendor: 'Opet Petrolcülük A.Ş.',
-          docNo: '0189',
+          vendor: 'SHELL PETROL A.Ş.',
+          docNo: '0142',
           category: 'AKARYAKIT',
-          kdv20Gross: 1800,
+          kdv20Gross: 1850.00,
           paymentMethod: 'K.K.',
-          note: 'Şantiye ziyareti yakıt'
+          note: 'Ankara müşteri ziyareti yakıt'
         }),
         createRowObject({
           date: today,
-          vendor: 'Migros Ticaret A.Ş.',
-          docNo: '0015',
+          vendor: 'KÖFTECİ YUSUF RESTORAN',
+          docNo: '0089',
+          category: 'YEMEK',
+          kdv10Gross: 640.00,
+          paymentMethod: 'K.K.',
+          note: 'Öğle yemeği (2 kişi)'
+        }),
+        createRowObject({
+          date: today,
+          vendor: 'MİGROS TİCARET A.Ş.',
+          docNo: '0315',
           category: 'MARKET',
-          kdv1Gross: 202,
-          kdv20Gross: 120,
+          kdv1Gross: 275.00,
+          kdv10Gross: 275.00,
+          kdv20Gross: 1.00,
           paymentMethod: 'NAKİT',
-          note: 'Ofis çay/kahve ve temizlik'
-        }),
-        createRowObject({
-          date: today,
-          vendor: 'İSPARK A.Ş.',
-          docNo: '0911',
-          category: 'OTOPARK',
-          kdv20Gross: 150,
-          paymentMethod: 'NAKİT',
-          note: 'Toplantı otopark ücreti'
+          note: 'Ofis ikram ve su alışverişi'
         })
       ];
       renderTable();
       saveState();
-      showToast('Örnek masraf satırları yüklendi.');
+      showToast('Örnek masraf verileri yüklendi.');
     }
 
     function clearAllData() {
       rows = [createRowObject()];
-      document.getElementById('emp-name').value = '';
-      document.getElementById('emp-dept').value = '';
-      document.getElementById('emp-phone').value = '';
-      document.getElementById('emp-email').value = '';
-      document.getElementById('emp-manager').value = '';
       document.getElementById('advance-amount').value = '0';
       document.getElementById('general-note').value = '';
-      document.getElementById('emp-iban').value = '';
-      localStorage.removeItem(getStorageKey());
       renderTable();
-      showToast('Form temizlendi.');
+      saveState();
+      showToast('Tablo temizlendi.');
     }
 
-    let lastGeneratedPdfBlobUrl = null;
-    let lastGeneratedPdfFilename = 'Masraf_Icmali.pdf';
+    // =========================================================================
+    // A4 YATAY 2 SAYFALI VEKTÖREL PDF OLUŞTURMA & ÖNİZLEME
+    // =========================================================================
+    let currentPdfBlobUrl = null;
+    let currentPdfFilename = 'Masraf_Icmali.pdf';
+    let currentJsPdfDoc = null;
 
-    function trAscii(text) {
-      return String(text || '')
+    function trAscii(str) {
+      return String(str || '')
         .replace(/Ğ/g, 'G').replace(/ğ/g, 'g')
         .replace(/Ü/g, 'U').replace(/ü/g, 'u')
         .replace(/Ş/g, 'S').replace(/ş/g, 's')
@@ -1555,394 +1491,408 @@ Sadece aşağıdaki JSON formatında yanıt ver (başka açıklama yazma):
         .replace(/₺/g, 'TL');
     }
 
-    function exportPDF() {
-      const btn = document.getElementById('btn-export-pdf');
-      const origHtml = btn ? btn.innerHTML : '';
+    function buildSanitizedFilename(ext) {
+      const compCode = COMPANIES[activeCompany].shortName;
+      const rawEmp = (document.getElementById('emp-name').value || 'Personel').trim();
+      const safeEmp = trAscii(rawEmp).replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Personel';
+      const dateStr = document.getElementById('form-date').value || new Date().toISOString().split('T')[0];
+      return `${compCode}_${safeEmp}_${dateStr}.${ext}`;
+    }
 
-      try {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast('PDF kütüphanesi yüklenemedi, lütfen sayfayı yenileyin.');
-          return;
-        }
+    async function exportPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF motoru yüklenemedi, lütfen sayfayı yenileyin.');
+        return;
+      }
 
-        if (btn) {
-          btn.disabled = true;
-          btn.innerHTML = '<span>Hazırlanıyor...</span>';
-        }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pageW = 297;
+      const pageH = 210;
+      const margin = 7;
+      const usableW = pageW - margin * 2;
 
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const pageW = 297;
-        const pageH = 210;
-        const margin = 8;
-        const usableW = pageW - margin * 2; // 281mm
+      const comp = COMPANIES[activeCompany];
+      const empName = trAscii(document.getElementById('emp-name').value.trim() || 'Belirtilmedi');
+      const empDept = trAscii(document.getElementById('emp-dept').value.trim() || '-');
+      const empPhone = trAscii(document.getElementById('emp-phone').value.trim() || '-');
+      const empEmail = trAscii(document.getElementById('emp-email').value.trim() || '-');
+      const empManager = trAscii(document.getElementById('emp-manager').value.trim() || 'Birim / Takım Lideri');
+      const formDate = document.getElementById('form-date').value || '';
+      const sheetLabel = trAscii(document.getElementById('active-sheet-label').textContent || 'TUM HARCAMALAR');
+      const advance = parseFloat(document.getElementById('advance-amount').value) || 0;
+      const generalNote = trAscii(document.getElementById('general-note').value.trim());
+      const empIban = trAscii(document.getElementById('emp-iban').value.trim());
 
-        const comp = COMPANIES[activeCompany];
-        const empRaw = (document.getElementById('emp-name').value || '').trim() || 'Personel';
-        const dateStr = document.getElementById('form-date').value || new Date().toISOString().split('T')[0];
-        const safeEmpSlug = trAscii(empRaw)
-          .replace(/[^a-zA-Z0-9\s_-]/g, '')
-          .trim()
-          .replace(/\s+/g, '_') || 'Personel';
-        lastGeneratedPdfFilename = `${comp.shortName}_${safeEmpSlug}_${dateStr}.pdf`;
+      let y = margin;
 
-        // --- SAYFA 1: YAZICI DOSTU AÇIK ZEMİNLİ İCMAL TABLOSU ---
-        pdf.setDrawColor(100, 116, 139);
-        pdf.setLineWidth(0.25);
+      // 1. Üst Başlık Bloğu (Açık tonlar - yazıcı dostu)
+      pdf.setDrawColor(148, 163, 184);
+      pdf.setFillColor(241, 245, 249);
+      pdf.rect(margin, y, usableW, 7.5, 'FD');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(10);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text('PERAKENDE SATIS VESIKALARI ILE TEVSIK EDILEN GIDERLER ICMALI', pageW / 2, y + 5, { align: 'center' });
+      y += 7.5;
 
-        // Başlık Kutusu (Açık Gri Zemin, Siyah Kalın Yazı)
-        pdf.setFillColor(241, 245, 249);
-        pdf.rect(margin, margin, usableW, 8, 'FD');
-        pdf.setTextColor(15, 23, 42);
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(10);
-        pdf.text(trAscii('PERAKENDE SATIS VESIKALARI ILE TEVSIK EDILEN GIDERLER ICMALI'), pageW / 2, margin + 5.3, { align: 'center' });
+      // Satır 2: Firma + İcmal Türü + Tarih
+      pdf.setFillColor(248, 250, 252);
+      pdf.rect(margin, y, usableW, 6.5, 'FD');
+      pdf.setFontSize(7.5);
+      pdf.text(`FIRMA ADI: ${trAscii(comp.displayName)}`, margin + 2, y + 4.3);
+      pdf.text(`ICMAL TURU: ${sheetLabel}`, margin + 145, y + 4.3);
+      pdf.text(`FORM TARIHI: ${formDate}`, margin + 232, y + 4.3);
+      y += 6.5;
 
-        // Üst bilgi satırları (Firma, Form Tarihi ve Formu Dolduran Personel Bilgileri)
-        const empDept = (document.getElementById('emp-dept')?.value || '').trim();
-        const empPhone = (document.getElementById('emp-phone')?.value || '').trim();
-        const empEmail = (document.getElementById('emp-email')?.value || '').trim();
-        const empManager = (document.getElementById('emp-manager')?.value || '').trim();
+      // Satır 3: Formu Dolduran Personel Bilgileri
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(margin, y, usableW, 6.5, 'FD');
+      pdf.setFontSize(7.2);
+      pdf.text(`PERSONEL: ${empName}`, margin + 2, y + 4.3);
+      pdf.text(`DEPARTMAN: ${empDept}`, margin + 76, y + 4.3);
+      pdf.text(`TEL: ${empPhone}`, margin + 135, y + 4.3);
+      pdf.text(`E-POSTA: ${empEmail}`, margin + 182, y + 4.3);
+      pdf.text(`YONETICI: ${empManager}`, margin + 235, y + 4.3);
+      y += 8.5;
 
-        const infoY = margin + 8;
-        pdf.setFillColor(255, 255, 255);
-        pdf.rect(margin, infoY, usableW, 6.5, 'FD');
-        pdf.setFontSize(7.8);
-        pdf.setFont('helvetica', 'bold');
-        pdf.text(trAscii(`FIRMA: ${comp.displayName}`), margin + 2, infoY + 4.5);
-        pdf.text(trAscii(`FORM TARIHI: ${dateStr}`), pageW - margin - 42, infoY + 4.5);
+      // 2. Ana KDV Tablosu (15 Sütun - 283mm genişliğe tam dağılım)
+      const cols = [
+        { label: 'SIRA', w: 9, align: 'center' },
+        { label: 'TARIH', w: 18, align: 'center' },
+        { label: 'KIMDEN ALINDIGI', w: 42, align: 'left' },
+        { label: 'NO', w: 14, align: 'center' },
+        { label: 'TURU', w: 26, align: 'left' },
+        { label: 'ARA TOP.', w: 16, align: 'right' },
+        { label: 'KDV', w: 14, align: 'right' },
+        { label: 'GEN. TOP.', w: 17, align: 'right' },
+        { label: 'ARA TOP.', w: 16, align: 'right' },
+        { label: 'KDV', w: 14, align: 'right' },
+        { label: 'GEN. TOP.', w: 17, align: 'right' },
+        { label: 'ARA TOP.', w: 16, align: 'right' },
+        { label: 'KDV', w: 14, align: 'right' },
+        { label: 'GEN. TOP.', w: 17, align: 'right' },
+        { label: 'ODEME', w: 12, align: 'center' },
+        { label: 'NOTLAR', w: 21, align: 'left' }
+      ];
 
-        const empInfoY = infoY + 6.5;
-        pdf.setFillColor(248, 250, 252);
-        pdf.rect(margin, empInfoY, usableW, 6.5, 'FD');
-        pdf.setFontSize(7.2);
-        pdf.setFont('helvetica', 'bold');
-        const personelLine = [
-          `PERSONEL: ${empRaw}`,
-          empDept ? `DEPARTMAN: ${empDept}` : '',
-          empPhone ? `TEL: ${empPhone}` : '',
-          empEmail ? `E-POSTA: ${empEmail}` : '',
-          empManager ? `YONETICI: ${empManager}` : ''
-        ].filter(Boolean).join('   |   ');
-        pdf.text(trAscii(personelLine), margin + 2, empInfoY + 4.4);
+      // Grup Başlıkları
+      let gx = margin;
+      const g1W = 9 + 18 + 42 + 14 + 26;
+      const gKdvW = 16 + 14 + 17;
+      const gLastW = 12 + 21;
 
-        // --- TABLO BAŞLIKLARI (16 SÜTUN) ---
-        const colWidths = [8, 18, 36, 16, 26, 15, 13, 16, 15, 13, 16, 15, 13, 16, 14, 37];
-        let y = empInfoY + 8.5;
+      pdf.setFontSize(7);
+      pdf.setFillColor(248, 250, 252);
+      pdf.rect(gx, y, g1W, 5.5, 'FD');
+      pdf.text('BELGE VE HARCAMA BILGILERI', gx + 2, y + 3.8);
+      gx += g1W;
 
-        const drawRowCells = (cells, rowH, fillRgb, isBold = false, fontSize = 6.4) => {
-          pdf.setFont('helvetica', isBold ? 'bold' : 'normal');
-          pdf.setFontSize(fontSize);
-          pdf.setTextColor(15, 23, 42);
-          let x = margin;
-          cells.forEach((cell, i) => {
-            const w = colWidths[i];
-            const bg = cell.fill || fillRgb || [255, 255, 255];
-            pdf.setFillColor(bg[0], bg[1], bg[2]);
-            pdf.rect(x, y, w, rowH, 'FD');
-            const txt = trAscii(String(cell.text ?? ''));
-            const clipped = txt.length > Math.floor(w / 1.45) ? txt.slice(0, Math.floor(w / 1.45)) : txt;
-            const align = cell.align || 'left';
-            const tx = align === 'right' ? x + w - 1.2 : align === 'center' ? x + w / 2 : x + 1.2;
-            pdf.text(clipped, tx, y + rowH - 1.6, { align });
-            x += w;
-          });
-          y += rowH;
-        };
+      pdf.setFillColor(240, 249, 255);
+      pdf.rect(gx, y, gKdvW, 5.5, 'FD');
+      pdf.text('KDV %1', gx + gKdvW / 2, y + 3.8, { align: 'center' });
+      gx += gKdvW;
 
-        // Grup başlık satırı
-        let gx = margin;
-        const groups = [
-          { label: 'BELGE VE HARCAMA BILGILERI', span: 5, fill: [248, 250, 252] },
-          { label: 'KDV %1', span: 3, fill: [240, 249, 255] },
-          { label: 'KDV %10', span: 3, fill: [255, 251, 235] },
-          { label: 'KDV %20', span: 3, fill: [236, 253, 245] },
-          { label: 'ODEME & NOT', span: 2, fill: [248, 250, 252] }
+      pdf.setFillColor(255, 251, 235);
+      pdf.rect(gx, y, gKdvW, 5.5, 'FD');
+      pdf.text('KDV %10', gx + gKdvW / 2, y + 3.8, { align: 'center' });
+      gx += gKdvW;
+
+      pdf.setFillColor(236, 253, 245);
+      pdf.rect(gx, y, gKdvW, 5.5, 'FD');
+      pdf.text('KDV %20', gx + gKdvW / 2, y + 3.8, { align: 'center' });
+      gx += gKdvW;
+
+      pdf.setFillColor(248, 250, 252);
+      pdf.rect(gx, y, gLastW, 5.5, 'FD');
+      pdf.text('ODEME & NOT', gx + gLastW / 2, y + 3.8, { align: 'center' });
+      y += 5.5;
+
+      // Sütun Başlıkları
+      let cx = margin;
+      pdf.setFontSize(6.2);
+      pdf.setFillColor(241, 245, 249);
+      cols.forEach(col => {
+        pdf.rect(cx, y, col.w, 6, 'FD');
+        const tx = col.align === 'right' ? cx + col.w - 1.2 : (col.align === 'center' ? cx + col.w / 2 : cx + 1.2);
+        pdf.text(col.label, tx, y + 4, { align: col.align });
+        cx += col.w;
+      });
+      y += 6;
+
+      // Veri Satırları
+      const visibleRows = getFilteredRows();
+      let sum1B = 0, sum1V = 0, sum1G = 0;
+      let sum10B = 0, sum10V = 0, sum10G = 0;
+      let sum20B = 0, sum20V = 0, sum20G = 0;
+      const catTotals = {};
+      CATEGORIES.forEach(c => catTotals[c] = 0);
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(6.3);
+      const rowH = 5.4;
+
+      visibleRows.forEach((r, idx) => {
+        const s1 = calcVatSplit(r.kdv1Gross, 0.01, r.kdv1VatCustom);
+        const s10 = calcVatSplit(r.kdv10Gross, 0.10, r.kdv10VatCustom);
+        const s20 = calcVatSplit(r.kdv20Gross, 0.20, r.kdv20VatCustom);
+
+        sum1B += s1.base; sum1V += s1.vat; sum1G += s1.gross;
+        sum10B += s10.base; sum10V += s10.vat; sum10G += s10.gross;
+        sum20B += s20.base; sum20V += s20.vat; sum20G += s20.gross;
+
+        const rTot = s1.gross + s10.gross + s20.gross;
+        if (catTotals[r.category] !== undefined) catTotals[r.category] += rTot;
+
+        const vals = [
+          String(idx + 1),
+          r.date || '',
+          trAscii(r.vendor || '').slice(0, 26),
+          trAscii(r.docNo || '').slice(0, 10),
+          trAscii(r.category || '').slice(0, 16),
+          s1.gross > 0 ? formatNum(s1.base) : '',
+          s1.gross > 0 ? formatNum(s1.vat) : '',
+          s1.gross > 0 ? formatNum(s1.gross) : '',
+          s10.gross > 0 ? formatNum(s10.base) : '',
+          s10.gross > 0 ? formatNum(s10.vat) : '',
+          s10.gross > 0 ? formatNum(s10.gross) : '',
+          s20.gross > 0 ? formatNum(s20.base) : '',
+          s20.gross > 0 ? formatNum(s20.vat) : '',
+          s20.gross > 0 ? formatNum(s20.gross) : '',
+          trAscii(r.paymentMethod || ''),
+          trAscii(r.note || '').slice(0, 14)
         ];
-        let colPtr = 0;
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(6.5);
-        pdf.setTextColor(15, 23, 42);
-        groups.forEach(g => {
-          let gw = 0;
-          for (let k = 0; k < g.span; k++) gw += colWidths[colPtr + k];
-          colPtr += g.span;
-          pdf.setFillColor(g.fill[0], g.fill[1], g.fill[2]);
-          pdf.rect(gx, y, gw, 5, 'FD');
-          pdf.text(g.label, gx + gw / 2, y + 3.5, { align: 'center' });
-          gx += gw;
+
+        let rx = margin;
+        pdf.setFillColor(255, 255, 255);
+        cols.forEach((col, cIdx) => {
+          pdf.rect(rx, y, col.w, rowH, 'FD');
+          const tx = col.align === 'right' ? rx + col.w - 1.2 : (col.align === 'center' ? rx + col.w / 2 : rx + 1.2);
+          pdf.text(vals[cIdx], tx, y + 3.7, { align: col.align });
+          rx += col.w;
         });
-        y += 5;
+        y += rowH;
+      });
 
-        // Alt başlık satırı
-        drawRowCells([
-          { text: 'SIRA', align: 'center' },
-          { text: 'TARIH', align: 'center' },
-          { text: 'KIMDEN ALINDIGI', align: 'left' },
-          { text: 'NO', align: 'center' },
-          { text: 'TURU', align: 'left' },
-          { text: 'ARA TOP.', align: 'right', fill: [240, 249, 255] },
-          { text: 'KDV', align: 'right', fill: [240, 249, 255] },
-          { text: 'GEN. TOP.', align: 'right', fill: [224, 242, 254] },
-          { text: 'ARA TOP.', align: 'right', fill: [255, 251, 235] },
-          { text: 'KDV', align: 'right', fill: [255, 251, 235] },
-          { text: 'GEN. TOP.', align: 'right', fill: [254, 243, 199] },
-          { text: 'ARA TOP.', align: 'right', fill: [236, 253, 245] },
-          { text: 'KDV', align: 'right', fill: [236, 253, 245] },
-          { text: 'GEN. TOP.', align: 'right', fill: [209, 250, 229] },
-          { text: 'ODEME', align: 'center' },
-          { text: 'NOTLAR', align: 'left' }
-        ], 5.5, [241, 245, 249], true, 5.8);
+      // Toplam Satırı
+      const grandTotal = sum1G + sum10G + sum20G;
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFillColor(241, 245, 249);
+      let txCursor = margin;
+      pdf.rect(txCursor, y, g1W, 6, 'FD');
+      pdf.text(`TOPLAM (${visibleRows.length} BELGE) :`, txCursor + g1W - 1.5, y + 4.1, { align: 'right' });
+      txCursor += g1W;
 
-        // Veri satırları
-        const visibleRows = getFilteredRows();
-        let s1B = 0, s1V = 0, s1G = 0;
-        let s10B = 0, s10V = 0, s10G = 0;
-        let s20B = 0, s20V = 0, s20G = 0;
-        const catTotals = {};
-        CATEGORIES.forEach(c => catTotals[c] = 0);
+      const sumVals = [
+        formatNum(sum1B), formatNum(sum1V), formatNum(sum1G),
+        formatNum(sum10B), formatNum(sum10V), formatNum(sum10G),
+        formatNum(sum20B), formatNum(sum20V), formatNum(sum20G)
+      ];
+      for (let i = 0; i < 9; i++) {
+        const w = cols[5 + i].w;
+        pdf.rect(txCursor, y, w, 6, 'FD');
+        pdf.text(sumVals[i], txCursor + w - 1.2, y + 4.1, { align: 'right' });
+        txCursor += w;
+      }
 
-        visibleRows.forEach((r, idx) => {
-          const c1 = calcVatSplit(r.kdv1Gross, 0.01, r.kdv1VatCustom);
-          const c10 = calcVatSplit(r.kdv10Gross, 0.10, r.kdv10VatCustom);
-          const c20 = calcVatSplit(r.kdv20Gross, 0.20, r.kdv20VatCustom);
+      pdf.setFillColor(238, 242, 255);
+      pdf.rect(txCursor, y, gLastW, 6, 'FD');
+      pdf.text(`GENEL: ${formatNum(grandTotal)} TL`, txCursor + gLastW - 1.2, y + 4.1, { align: 'right' });
+      y += 9;
 
-          s1B += c1.base; s1V += c1.vat; s1G += c1.gross;
-          s10B += c10.base; s10V += c10.vat; s10G += c10.gross;
-          s20B += c20.base; s20V += c20.vat; s20G += c20.gross;
-          if (catTotals[r.category] !== undefined) {
-            catTotals[r.category] += (c1.gross + c10.gross + c20.gross);
-          }
+      // 3. Alt Bölüm: Sol 12 Kategori Özeti + Sağ Mahsup & İmza Blokları
+      const bottomStartY = y;
+      const catTableW = 92;
+      pdf.setFillColor(241, 245, 249);
+      pdf.setFontSize(6.8);
+      pdf.rect(margin, y, 62, 5.2, 'FD');
+      pdf.text('KATEGORILER', margin + 2, y + 3.6);
+      pdf.rect(margin + 62, y, 30, 5.2, 'FD');
+      pdf.text('TOPLAM (TL)', margin + 90.5, y + 3.6, { align: 'right' });
+      y += 5.2;
 
-          drawRowCells([
-            { text: idx + 1, align: 'center' },
-            { text: r.date || '', align: 'center' },
-            { text: r.vendor || '', align: 'left' },
-            { text: r.docNo || '', align: 'center' },
-            { text: r.category || '', align: 'left' },
-            { text: c1.gross > 0 ? formatNum(c1.base) : '', align: 'right' },
-            { text: c1.gross > 0 ? formatNum(c1.vat) : '', align: 'right' },
-            { text: c1.gross > 0 ? formatNum(c1.gross) : '', align: 'right', fill: [248, 250, 252] },
-            { text: c10.gross > 0 ? formatNum(c10.base) : '', align: 'right' },
-            { text: c10.gross > 0 ? formatNum(c10.vat) : '', align: 'right' },
-            { text: c10.gross > 0 ? formatNum(c10.gross) : '', align: 'right', fill: [248, 250, 252] },
-            { text: c20.gross > 0 ? formatNum(c20.base) : '', align: 'right' },
-            { text: c20.gross > 0 ? formatNum(c20.vat) : '', align: 'right' },
-            { text: c20.gross > 0 ? formatNum(c20.gross) : '', align: 'right', fill: [248, 250, 252] },
-            { text: r.paymentMethod || '', align: 'center' },
-            { text: r.note || '', align: 'left' }
-          ], 5.2, [255, 255, 255], false, 6.0);
-        });
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(6.3);
+      CATEGORIES.forEach(cat => {
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(margin, y, 62, 4.5, 'FD');
+        pdf.text(trAscii(cat), margin + 2, y + 3.2);
+        pdf.rect(margin + 62, y, 30, 4.5, 'FD');
+        pdf.text(`${formatNum(catTotals[cat])} TL`, margin + 90.5, y + 3.2, { align: 'right' });
+        y += 4.5;
+      });
 
-        // Tablo toplam satırı (Açık pastel vurgulu, siyah yazı)
-        const grandTotal = s1G + s10G + s20G;
-        drawRowCells([
-          { text: '', align: 'center' },
-          { text: '', align: 'center' },
-          { text: `TOPLAM (${visibleRows.length} BELGE)`, align: 'left' },
-          { text: '', align: 'center' },
-          { text: '', align: 'left' },
-          { text: formatNum(s1B), align: 'right', fill: [240, 249, 255] },
-          { text: formatNum(s1V), align: 'right', fill: [240, 249, 255] },
-          { text: formatNum(s1G), align: 'right', fill: [224, 242, 254] },
-          { text: formatNum(s10B), align: 'right', fill: [255, 251, 235] },
-          { text: formatNum(s10V), align: 'right', fill: [255, 251, 235] },
-          { text: formatNum(s10G), align: 'right', fill: [254, 243, 199] },
-          { text: formatNum(s20B), align: 'right', fill: [236, 253, 245] },
-          { text: formatNum(s20V), align: 'right', fill: [236, 253, 245] },
-          { text: formatNum(s20G), align: 'right', fill: [209, 250, 229] },
-          { text: 'GENEL:', align: 'center', fill: [238, 242, 255] },
-          { text: `${formatNum(grandTotal)} TL`, align: 'right', fill: [238, 242, 255] }
-        ], 5.8, [241, 245, 249], true, 6.1);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFillColor(241, 245, 249);
+      pdf.rect(margin, y, 62, 5.2, 'FD');
+      pdf.text('TOPLAM', margin + 2, y + 3.6);
+      pdf.rect(margin + 62, y, 30, 5.2, 'FD');
+      pdf.text(`${formatNum(grandTotal)} TL`, margin + 90.5, y + 3.6, { align: 'right' });
 
-        // --- ALT BÖLÜM: SOLDA 12 KATEGORİ ÖZETİ, SAĞDA MAHSUP & İMZALAR ---
-        y += 3;
-        const leftW = 85;
-        let cy = y;
+      // Sağ Taraf: Mahsup Kutusu + Not/IBAN + 3'lü İmza
+      const rightX = margin + catTableW + 5;
+      const rightW = usableW - catTableW - 5;
+      let ry = bottomStartY;
 
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(6.5);
+      let allCash = 0, allCC = 0;
+      rows.forEach(r => {
+        const rt = (parseFloat(r.kdv1Gross) || 0) + (parseFloat(r.kdv10Gross) || 0) + (parseFloat(r.kdv20Gross) || 0);
+        if (r.paymentMethod === 'NAKİT') allCash += rt;
+        else allCC += rt;
+      });
+      const netPayable = grandTotal - advance;
+
+      const boxW = rightW / 3;
+      pdf.setFillColor(248, 250, 252);
+      pdf.rect(rightX, ry, boxW, 11, 'FD');
+      pdf.rect(rightX + boxW, ry, boxW, 11, 'FD');
+      pdf.setFillColor(236, 253, 245);
+      pdf.rect(rightX + boxW * 2, ry, boxW, 11, 'FD');
+
+      pdf.setFontSize(6.2);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('NAKIT HARCAMA TOPLAMI', rightX + 2, ry + 4);
+      pdf.text('KREDI KARTI (K.K.) TOPLAMI', rightX + boxW + 2, ry + 4);
+      pdf.text(netPayable >= 0 ? 'PERSONELE ODENECEK NET' : 'IADE EDILECEK AVANS', rightX + boxW * 2 + 2, ry + 4);
+
+      pdf.setFontSize(8);
+      pdf.text(`${formatNum(allCash)} TL`, rightX + 2, ry + 9);
+      pdf.text(`${formatNum(allCC)} TL`, rightX + boxW + 2, ry + 9);
+      pdf.text(`${formatNum(Math.abs(netPayable))} TL`, rightX + boxW * 2 + 2, ry + 9);
+      ry += 13;
+
+      // Genel Not & IBAN
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(rightX, ry, rightW, 14, 'FD');
+      pdf.setFontSize(6.5);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(`Alinan Avans: ${formatNum(advance)} TL   |   Personel IBAN: ${empIban || '-'}`, rightX + 2, ry + 4.5);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(`Genel Not: ${(generalNote || '-').slice(0, 115)}`, rightX + 2, ry + 10);
+      ry += 16.5;
+
+      // 3'lü İmza Tablosu
+      const sigW = rightW / 3;
+      pdf.setFillColor(241, 245, 249);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(6.8);
+      pdf.rect(rightX, ry, sigW, 5.5, 'FD');
+      pdf.text('AD SOYAD / IMZA', rightX + sigW / 2, ry + 3.8, { align: 'center' });
+      pdf.rect(rightX + sigW, ry, sigW, 5.5, 'FD');
+      pdf.text('ONAY - TAKIM LIDERI', rightX + sigW * 1.5, ry + 3.8, { align: 'center' });
+      pdf.rect(rightX + sigW * 2, ry, sigW, 5.5, 'FD');
+      pdf.text('ONAY - HAKAN OZYILMAZ', rightX + sigW * 2.5, ry + 3.8, { align: 'center' });
+      ry += 5.5;
+
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(rightX, ry, sigW, 24, 'FD');
+      pdf.rect(rightX + sigW, ry, sigW, 24, 'FD');
+      pdf.rect(rightX + sigW * 2, ry, sigW, 24, 'FD');
+
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(7);
+      pdf.text(empName, rightX + 2, ry + 5);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(empManager, rightX + sigW + 2, ry + 5);
+      pdf.text('Hakan Ozyilmaz', rightX + sigW * 2 + 2, ry + 5);
+
+      pdf.setFontSize(6.3);
+      pdf.text(`Imza:                    Tarih: ${formDate}`, rightX + 2, ry + 21);
+      pdf.text('Imza:                    Tarih: ..../..../2026', rightX + sigW + 2, ry + 21);
+      pdf.text('Imza:                    Tarih: ..../..../2026', rightX + sigW * 2 + 2, ry + 21);
+
+      // 4. Sayfa 2+: Fiş Görselleri (Orijinal Oran Korunarak)
+      const withImages = visibleRows
+        .map((r, idx) => ({ row: r, index: idx + 1 }))
+        .filter(item => item.row.imageBase64);
+
+      if (withImages.length > 0) {
+        pdf.addPage('a4', 'landscape');
+        let py = margin;
         pdf.setFillColor(241, 245, 249);
-        pdf.setTextColor(15, 23, 42);
-        pdf.rect(margin, cy, 55, 4.8, 'FD');
-        pdf.rect(margin + 55, cy, 30, 4.8, 'FD');
-        pdf.text('KATEGORILER', margin + 1.5, cy + 3.3);
-        pdf.text('TOPLAM (TL)', margin + 83.5, cy + 3.3, { align: 'right' });
-        cy += 4.8;
+        pdf.rect(margin, py, usableW, 7.5, 'FD');
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9.5);
+        pdf.text('EK: IBRAZ EDILEN PERAKENDE SATIS VESIKALARI VE FATURALAR', pageW / 2, py + 5, { align: 'center' });
+        py += 10;
 
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(6.1);
-        CATEGORIES.forEach(cat => {
-          const val = catTotals[cat] || 0;
-          if (val > 0) {
-            pdf.setFillColor(255, 251, 235);
-          } else {
-            pdf.setFillColor(255, 255, 255);
+        const colsPerRow = 3;
+        const gap = 4;
+        const cardW = (usableW - gap * (colsPerRow - 1)) / colsPerRow;
+        const cardH = 88;
+
+        for (let i = 0; i < withImages.length; i++) {
+          if (i > 0 && i % 6 === 0) {
+            pdf.addPage('a4', 'landscape');
+            py = margin;
           }
-          pdf.rect(margin, cy, 55, 4.2, 'FD');
-          pdf.rect(margin + 55, cy, 30, 4.2, 'FD');
-          pdf.text(trAscii(cat), margin + 1.5, cy + 3);
-          pdf.text(`${formatNum(val)} TL`, margin + 83.5, cy + 3, { align: 'right' });
-          cy += 4.2;
-        });
+          const pageSlot = i % 6;
+          const colIdx = pageSlot % colsPerRow;
+          const rowIdx = Math.floor(pageSlot / colsPerRow);
 
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFillColor(241, 245, 249);
-        pdf.rect(margin, cy, 55, 4.6, 'FD');
-        pdf.rect(margin + 55, cy, 30, 4.6, 'FD');
-        pdf.text('TOPLAM', margin + 1.5, cy + 3.2);
-        pdf.text(`${formatNum(grandTotal)} TL`, margin + 83.5, cy + 3.2, { align: 'right' });
+          const x = margin + colIdx * (cardW + gap);
+          const yCard = py + rowIdx * (cardH + gap);
 
-        // Sağ blok: Mahsup özeti + Not/IBAN + 3'lü İmza
-        const rightX = margin + leftW + 5;
-        const rightW = usableW - leftW - 5;
-        let ry = y;
-
-        const advance = parseFloat(document.getElementById('advance-amount').value) || 0;
-        const netPayable = grandTotal - advance;
-        const genNote = (document.getElementById('general-note').value || '').trim();
-        const iban = (document.getElementById('emp-iban').value || '').trim();
-
-        pdf.setFillColor(248, 250, 252);
-        pdf.rect(rightX, ry, rightW, 24, 'FD');
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(7.2);
-        pdf.text(trAscii(`GENEL TOPLAM: ${formatNum(grandTotal)} TL   |   ALINAN AVANS: ${formatNum(advance)} TL   |   NET ODENECEK: ${formatNum(netPayable)} TL`), rightX + 3, ry + 5.5);
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(6.6);
-        pdf.text(trAscii(`IBAN: ${iban || '-'}`), rightX + 3, ry + 11.5);
-        const noteText = trAscii(`GENEL NOT: ${genNote || '-'}`);
-        pdf.text(noteText.slice(0, 125), rightX + 3, ry + 17.5);
-        ry += 27;
-
-        // 3'lü İmza Kutuları
-        const sigW = rightW / 3;
-        const sigTitles = ['AD SOYAD / IMZA', 'ONAY - TAKIM LIDERI', 'ONAY - HAKAN OZYILMAZ'];
-        sigTitles.forEach((st, i) => {
-          const sx = rightX + i * sigW;
-          pdf.setFillColor(241, 245, 249);
-          pdf.rect(sx, ry, sigW, 5.5, 'FD');
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(6.5);
-          pdf.text(st, sx + sigW / 2, ry + 3.8, { align: 'center' });
+          const { row, index } = withImages[i];
+          const tot = (parseFloat(row.kdv1Gross) || 0) + (parseFloat(row.kdv10Gross) || 0) + (parseFloat(row.kdv20Gross) || 0);
 
           pdf.setFillColor(255, 255, 255);
-          pdf.rect(sx, ry + 5.5, sigW, 21, 'FD');
-        });
-        pdf.setFont('helvetica', 'normal');
-        pdf.setFontSize(6.8);
-        pdf.text(trAscii(empRaw), rightX + 2, ry + 11);
-        pdf.text(`Tarih: ${dateStr}`, rightX + 2, ry + 24);
-        if (empManager) {
-          pdf.text(trAscii(empManager), rightX + sigW + 2, ry + 11);
-        }
-        pdf.text('Tarih: ..../..../2026', rightX + sigW + 2, ry + 24);
-        pdf.text('Tarih: ..../..../2026', rightX + sigW * 2 + 2, ry + 24);
+          pdf.rect(x, yCard, cardW, cardH, 'FD');
+          pdf.setFillColor(248, 250, 252);
+          pdf.rect(x, yCard, cardW, 6.5, 'FD');
 
-        // --- SAYFA 2: FİŞ / FATURA GÖRSELLERİ (ORİJİNAL EN-BOY ORANI KORUNARAK) ---
-        const withImages = visibleRows
-          .map((r, idx) => ({ row: r, index: idx + 1 }))
-          .filter(item => item.row.imageBase64);
-
-        if (withImages.length > 0) {
-          pdf.addPage('a4', 'landscape');
-          pdf.setFillColor(241, 245, 249);
-          pdf.rect(margin, margin, usableW, 8, 'FD');
-          pdf.setTextColor(15, 23, 42);
           pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(9.5);
-          pdf.text(trAscii(`EK: IBRAZ EDILEN PERAKENDE SATIS VESIKALARI VE FATURALAR (${withImages.length} BELGE)`), pageW / 2, margin + 5.3, { align: 'center' });
+          pdf.setFontSize(7);
+          pdf.text(`#${index} - ${trAscii(row.category)}`, x + 2, yCard + 4.3);
+          pdf.text(`${formatNum(tot)} TL`, x + cardW - 2, yCard + 4.3, { align: 'right' });
 
-          const cols = withImages.length === 1 ? 1 : withImages.length <= 2 ? 2 : 3;
-          const rowsCount = Math.ceil(withImages.length / cols);
-          const gap = 4;
-          const startY = margin + 11;
-          const availH = pageH - startY - margin;
-          const cardW = (usableW - gap * (cols - 1)) / cols;
-          const cardH = Math.min(172, (availH - gap * (rowsCount - 1)) / rowsCount);
+          try {
+            const props = pdf.getImageProperties(row.imageBase64);
+            const maxImgW = cardW - 4;
+            const maxImgH = cardH - 15;
+            const ratio = Math.min(maxImgW / props.width, maxImgH / props.height);
+            const drawW = props.width * ratio;
+            const drawH = props.height * ratio;
+            const drawX = x + (cardW - drawW) / 2;
+            const drawY = yCard + 7.5 + (maxImgH - drawH) / 2;
+            pdf.addImage(row.imageBase64, 'JPEG', drawX, drawY, drawW, drawH);
+          } catch (imgErr) {
+            console.warn('Görsel PDF ekleme uyarısı:', imgErr);
+          }
 
-          withImages.forEach(({ row, index }, i) => {
-            const c = i % cols;
-            const rIdx = Math.floor(i / cols);
-            const cx = margin + c * (cardW + gap);
-            const cyCard = startY + rIdx * (cardH + gap);
-
-            pdf.setFillColor(248, 250, 252);
-            pdf.rect(cx, cyCard, cardW, cardH, 'FD');
-
-            const rowTot = (parseFloat(row.kdv1Gross) || 0) + (parseFloat(row.kdv10Gross) || 0) + (parseFloat(row.kdv20Gross) || 0);
-            pdf.setFont('helvetica', 'bold');
-            pdf.setFontSize(7.2);
-            pdf.text(trAscii(`#${index} | ${row.category} | ${formatNum(rowTot)} TL`), cx + 2, cyCard + 4.5);
-
-            try {
-              const imgProps = pdf.getImageProperties(row.imageBase64);
-              const boxX = cx + 2;
-              const boxY = cyCard + 6.5;
-              const boxW = cardW - 4;
-              const boxH = cardH - 13.5;
-
-              const imgRatio = imgProps.width / imgProps.height;
-              const boxRatio = boxW / boxH;
-
-              let drawW = boxW;
-              let drawH = boxH;
-              if (imgRatio > boxRatio) {
-                drawH = boxW / imgRatio;
-              } else {
-                drawW = boxH * imgRatio;
-              }
-
-              const offsetX = boxX + (boxW - drawW) / 2;
-              const offsetY = boxY + (boxH - drawH) / 2;
-              const imgFmt = row.imageBase64.startsWith('data:image/png') ? 'PNG' : 'JPEG';
-
-              pdf.addImage(row.imageBase64, imgFmt, offsetX, offsetY, drawW, drawH);
-            } catch (imgErr) {
-              console.warn('Görsel eklenemedi:', imgErr);
-            }
-
-            pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(6.5);
-            pdf.text(trAscii(`${row.vendor || ''} • ${row.date} • ${row.paymentMethod}`).slice(0, 52), cx + 2, cyCard + cardH - 2);
-          });
-        }
-
-        // PDF'i Blob olarak oluştur ve uygulama içi önizleme modalında aç
-        const pdfBlob = pdf.output('blob');
-        if (lastGeneratedPdfBlobUrl) {
-          URL.revokeObjectURL(lastGeneratedPdfBlobUrl);
-        }
-        lastGeneratedPdfBlobUrl = URL.createObjectURL(pdfBlob);
-
-        const totalPages = withImages.length > 0 ? 2 : 1;
-        document.getElementById('pdf-modal-title').textContent = `${lastGeneratedPdfFilename} (${totalPages} Sayfa • A4 Yatay)`;
-        document.getElementById('pdf-preview-iframe').src = lastGeneratedPdfBlobUrl;
-        document.getElementById('pdf-preview-modal').classList.remove('hidden');
-        lucide.createIcons();
-
-        // Doğrudan indirmeyi de arka planda dene
-        triggerDirectPdfDownload();
-      } catch (err) {
-        console.error('PDF oluşturma hatası:', err);
-        showToast('PDF oluşturulurken hata oluştu: ' + (err.message || 'Bilinmeyen hata'));
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-          lucide.createIcons();
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(6.3);
+          const metaLine = `${trAscii(row.vendor || 'Satici')} | ${row.date} | ${trAscii(row.paymentMethod)}`;
+          pdf.text(metaLine.slice(0, 52), x + 2, yCard + cardH - 2);
         }
       }
+
+      currentJsPdfDoc = pdf;
+      currentPdfFilename = buildSanitizedFilename('pdf');
+      const blob = pdf.output('blob');
+      if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
+      currentPdfBlobUrl = URL.createObjectURL(blob);
+
+      document.getElementById('pdf-modal-title').textContent = `${currentPdfFilename} (${pdf.getNumberOfPages()} Sayfa • A4 Yatay)`;
+      document.getElementById('pdf-preview-iframe').src = currentPdfBlobUrl;
+      document.getElementById('pdf-preview-modal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function triggerDirectPdfDownload() {
-      if (!lastGeneratedPdfBlobUrl) return;
-      const a = document.createElement('a');
-      a.href = lastGeneratedPdfBlobUrl;
-      a.download = lastGeneratedPdfFilename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      if (currentJsPdfDoc) {
+        try {
+          currentJsPdfDoc.save(currentPdfFilename);
+        } catch (e) {
+          const a = document.createElement('a');
+          a.href = currentPdfBlobUrl;
+          a.download = currentPdfFilename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+        showToast(`${currentPdfFilename} indiriliyor...`);
+      }
     }
 
     function printPdfIframe() {
@@ -1959,64 +1909,45 @@ Sadece aşağıdaki JSON formatında yanıt ver (başka açıklama yazma):
 
     function exportCSV() {
       const visibleRows = getFilteredRows();
-      const comp = COMPANIES[activeCompany];
-      const empName = document.getElementById('emp-name').value || 'Personel';
-      const empDept = document.getElementById('emp-dept')?.value || '';
-      const empPhone = document.getElementById('emp-phone')?.value || '';
-      const empEmail = document.getElementById('emp-email')?.value || '';
-      const empManager = document.getElementById('emp-manager')?.value || '';
-      const formDate = document.getElementById('form-date').value || '';
-
-      const lines = [
-        ['PERAKENDE SATIS VESIKALARI ILE TEVSIK EDILEN GIDERLER ICMALI'],
-        [`FIRMA: ${comp.displayName}`, `PERSONEL: ${empName}`, `DEPARTMAN: ${empDept}`, `TEL: ${empPhone}`, `E-POSTA: ${empEmail}`, `YONETICI: ${empManager}`, `TARIH: ${formDate}`],
-        [],
-        [
-          'TARIH', 'KIMDEN ALINDIGI', 'NO', 'TURU',
-          'KDV %1 ARA TOPLAM', 'KDV %1 KDV', 'KDV %1 GENEL TOPLAM',
-          'KDV %10 ARA TOPLAM', 'KDV %10 KDV', 'KDV %10 GENEL TOPLAM',
-          'KDV %20 ARA TOPLAM', 'KDV %20 KDV', 'KDV %20 GENEL TOPLAM',
-          'ODEME SEKLI', 'NOTLAR'
-        ]
+      const headers = [
+        'SIRA', 'TARIH', 'KIMDEN ALINDIGI', 'NO', 'TURU',
+        'KDV %1 ARA TOPLAM', 'KDV %1 TUTAR', 'KDV %1 GENEL TOPLAM',
+        'KDV %10 ARA TOPLAM', 'KDV %10 TUTAR', 'KDV %10 GENEL TOPLAM',
+        'KDV %20 ARA TOPLAM', 'KDV %20 TUTAR', 'KDV %20 GENEL TOPLAM',
+        'ODEME SEKLI', 'NOTLAR'
       ];
 
-      visibleRows.forEach(r => {
+      const lines = [headers.join(';')];
+      visibleRows.forEach((r, idx) => {
         const s1 = calcVatSplit(r.kdv1Gross, 0.01, r.kdv1VatCustom);
         const s10 = calcVatSplit(r.kdv10Gross, 0.10, r.kdv10VatCustom);
         const s20 = calcVatSplit(r.kdv20Gross, 0.20, r.kdv20VatCustom);
-
-        lines.push([
+        const cols = [
+          idx + 1,
           r.date,
           `"${(r.vendor || '').replace(/"/g, '""')}"`,
           `"${(r.docNo || '').replace(/"/g, '""')}"`,
           r.category,
-          s1.base.toFixed(2).replace('.', ','),
-          s1.vat.toFixed(2).replace('.', ','),
-          s1.gross.toFixed(2).replace('.', ','),
-          s10.base.toFixed(2).replace('.', ','),
-          s10.vat.toFixed(2).replace('.', ','),
-          s10.gross.toFixed(2).replace('.', ','),
-          s20.base.toFixed(2).replace('.', ','),
-          s20.vat.toFixed(2).replace('.', ','),
-          s20.gross.toFixed(2).replace('.', ','),
+          formatNum(s1.base), formatNum(s1.vat), formatNum(s1.gross),
+          formatNum(s10.base), formatNum(s10.vat), formatNum(s10.gross),
+          formatNum(s20.base), formatNum(s20.vat), formatNum(s20.gross),
           r.paymentMethod,
           `"${(r.note || '').replace(/"/g, '""')}"`
-        ]);
+        ];
+        lines.push(cols.join(';'));
       });
 
-      const csvContent = '\uFEFF' + lines.map(e => e.join(';')).join('\n');
+      const csvContent = '\uFEFF' + lines.join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const safeEmpSlug = trAscii(empName)
-        .replace(/[^a-zA-Z0-9\s_-]/g, '')
-        .trim()
-        .replace(/\s+/g, '_') || 'Personel';
       a.href = url;
-      a.download = `${comp.shortName}_${safeEmpSlug}_${formDate || 'icmal'}.csv`;
+      a.download = buildSanitizedFilename('csv');
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Excel uyumlu CSV dosyası indirildi.');
+      showToast('Excel (.csv) dosyası indirildi.');
     }
 
     function openImageModal(rowId, index) {
@@ -2025,6 +1956,7 @@ Sadece aşağıdaki JSON formatında yanıt ver (başka açıklama yazma):
       document.getElementById('modal-image-title').textContent = `#${index} • ${row.vendor || 'Belge'} (${row.date})`;
       document.getElementById('modal-image-src').src = row.imageBase64;
       document.getElementById('image-modal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function closeImageModal() {
@@ -2036,10 +1968,10 @@ Sadece aşağıdaki JSON formatında yanıt ver (başka açıklama yazma):
       const box = document.getElementById('toast-box');
       document.getElementById('toast-message').textContent = msg;
       box.classList.remove('hidden');
-      clearTimeout(toastTimer);
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         box.classList.add('hidden');
-      }, 3200);
+      }, 3500);
     }
   </script>
 </body>
