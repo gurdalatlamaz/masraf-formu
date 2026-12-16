@@ -655,6 +655,73 @@
       </div>
     </div>
   </div>
+
+  <!-- BİLDİRİM TOAST KUTUSU -->
+  <div id="toast-box" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">İşlem tamamlandı.</span>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const COMPANIES = {
+      fga: {
+        shortName: 'FGA',
+        displayName: 'FGA MİMARLIK LTD. ŞTİ.',
+        subMeta: 'Site Mah. Baha Sk. Koza Place No: 2 İç Kapı No: 118 Ümraniye / İstanbul • MERSİS: 0385010395300018',
+        borderHex: '#4338ca'
+      },
+      y3d: {
+        shortName: 'YAZILIM_3D',
+        displayName: 'YAZILIM 3D MÜHENDİSLİK VE BİLİŞİM TEKNOLOJİLERİ A.Ş.',
+        subMeta: 'Ümraniye / İstanbul • Kurumsal Gider İcmal Formu',
+        borderHex: '#047857'
+      }
+    };
+
+    const CATEGORIES = [
+      'YEMEK',
+      'AKARYAKIT',
+      'OTOPARK',
+      'ULAŞIM',
+      'KONAKLAMA',
+      'DEMİRBAŞ',
+      'MOTİVASYON',
+      'TEMSİL AĞIRLAMA',
+      'OFİS GENEL GİDERLERİ',
+      'MARKET',
+      'KIRTASİYE',
+      'KARGO/POSTA'
+    ];
+
+    const API_KEY_STORAGE = 'fga_y3d_gemini_api_key';
+    const DAILY_LIMIT_STORAGE = 'fga_y3d_gemini_daily_limit';
+    const DAILY_USAGE_STORAGE = 'fga_y3d_gemini_daily_usage';
+    const DEFAULT_DAILY_LIMIT = 200;
+
+    let activeCompany = 'fga';
+    let paymentFilter = 'ALL';
+    let rows = [];
+    let kolayIkEmployees = [];
+
+    function getDailyLimit() {
+      const val = parseInt(localStorage.getItem(DAILY_LIMIT_STORAGE) || '', 10);
+      return (!isNaN(val) && val > 0) ? val : DEFAULT_DAILY_LIMIT;
+    }
+
+    function getTodayUsageCount() {
+      const today = new Date().toISOString().split('T')[0];
+      try {
+        const raw = JSON.parse(localStorage.getItem(DAILY_USAGE_STORAGE) || '{}');
+        return raw.date === today ? (parseInt(raw.count, 10) || 0) : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
     function getKolayIkStorageKey(companyOverride = null) {
       return `fga_y3d_kolayik_employees_${companyOverride || activeCompany}`;
     }
@@ -852,13 +919,12 @@
       applyKolayIkEmployeeData(emp);
     }
 
-    function onEmpNameInput(val) {
-      saveState();
-      updateSignatureNames();
-      const match = kolayIkEmployees.find(e => e.name.toLowerCase() === (val || '').trim().toLowerCase());
-      if (match) {
-        applyKolayIkEmployeeData(match);
-      }
+    function incrementTodayUsageCount() {
+      const today = new Date().toISOString().split('T')[0];
+      const nextCount = getTodayUsageCount() + 1;
+      localStorage.setItem(DAILY_USAGE_STORAGE, JSON.stringify({ date: today, count: nextCount }));
+      updateApiButtonStatus();
+      return nextCount;
     }
 
     function openKolayIkModal() {
@@ -900,6 +966,65 @@
       const parsed = parseEmployeeLines(raw);
       distributeEmployeesByCompanyEmail(parsed);
       closeKolayIkModal();
+    }
+
+    function importKolayIkCsvFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('kolayik-bulk-textarea').value = reader.result || '';
+        showToast('Dosya içeriği okundu, kaydetmek için "Personel Listesini Kaydet" butonuna basın.');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function clearKolayIkEmployees() {
+      kolayIkEmployees = [];
+      localStorage.removeItem(getKolayIkStorageKey());
+      document.getElementById('kolayik-bulk-textarea').value = '';
+      renderKolayIkDropdown();
+      setEmployeeFieldsLocked(false);
+      showToast(`${COMPANIES[activeCompany].shortName} personel listesi temizlendi.`);
+    }
+
+    async function fetchKolayIkEmployees() {
+      const token = (document.getElementById('kolayik-api-token').value || '').trim();
+      if (!token) {
+        showToast('Lütfen Kolay İK API Token girin.');
+        return;
+      }
+      localStorage.setItem('fga_y3d_kolayik_token', token);
+      showToast('Kolay İK API üzerinden personel listesi çekiliyor...');
+
+      try {
+        const res = await fetch('https://api.kolayik.com/v2/person/list', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ status: 'active' })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const items = json?.data?.items || json?.data || [];
+        const allParsed = items.map(p => ({
+          name: `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.fullName || '',
+          dept: p.department?.name || p.title || '',
+          phone: p.mobilePhone || p.workPhone || '',
+          email: p.workEmail || p.email || '',
+          manager: p.manager?.fullName || '',
+          iban: p.iban || '',
+          company: p.company?.name || p.unit?.name || ''
+        })).filter(e => e.name);
+
+        distributeEmployeesByCompanyEmail(allParsed);
+        closeKolayIkModal();
+      } catch (err) {
+        console.warn('Kolay İK API CORS/Bağlantı hatası:', err);
+        showToast('Tarayıcı CORS güvenliği API erişimini engelledi. Lütfen 2. Yöntem (Excel/CSV) ile aktarın.');
+      }
     }
 
     function distributeEmployeesByCompanyEmail(allEmployees) {
@@ -1517,19 +1642,17 @@
                   note: item.not || '',
                   imageBase64: croppedDataUrl
                 }));
-        const allParsed = items.map(p => ({
-          name: `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.fullName || '',
-          dept: p.department?.name || p.title || '',
-          phone: p.mobilePhone || p.workPhone || '',
-          email: p.workEmail || p.email || '',
-          manager: p.manager?.fullName || '',
-          iban: p.iban || '',
-          company: p.company?.name || p.unit?.name || ''
-        })).filter(e => e.name);
-
-        distributeEmployeesByCompanyEmail(allParsed);
-        closeKolayIkModal();
-      } catch (err) {
+                totalExtracted++;
+              }
+            } else {
+              rows.push(createRowObject({
+                date: document.getElementById('form-date').value,
+                imageBase64: pageDataUrl
+              }));
+              totalExtracted++;
+            }
+          }
+        } catch (err) {
           console.error('Dosya okuma hatası:', err);
         }
       }
