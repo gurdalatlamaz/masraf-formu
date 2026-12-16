@@ -252,37 +252,43 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
             <div class="lg:col-span-2">
-              <label for="emp-name-select" class="block text-[10px] font-bold text-slate-600 mb-0.5">AD SOYAD *</label>
-              <select id="emp-name-select" onchange="onSelectKolayIkEmployee(this.value)"
-                class="no-print w-full bg-sky-50/70 border border-sky-300 rounded px-2 py-1 font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer">
-                <option value="">-- Personel Seçiniz --</option>
-              </select>
-              <input type="text" id="emp-name" readonly
-                class="hidden print-only w-full font-bold text-slate-900" />
+              <label for="emp-name" class="block text-[10px] font-bold text-slate-600 mb-0.5">AD SOYAD *</label>
+              <div class="relative flex items-center gap-1">
+                <input type="text" id="emp-name" list="kolayik-emp-datalist"
+                  placeholder="Listeden seçin veya ad soyad yazın..."
+                  oninput="onEmployeeNameInput(this.value)"
+                  onchange="onEmployeeNameInput(this.value)"
+                  class="w-full bg-sky-50/70 border border-sky-300 rounded px-2 py-1 font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500" />
+                <select id="emp-name-select" onchange="onSelectKolayIkEmployee(this.value)" title="Kayıtlı personellerden seç"
+                  class="no-print w-8 shrink-0 bg-sky-100 hover:bg-sky-200 border border-sky-300 rounded px-1 py-1 font-bold text-sky-900 cursor-pointer focus:outline-none">
+                  <option value="">▼</option>
+                </select>
+              </div>
+              <datalist id="kolayik-emp-datalist"></datalist>
             </div>
 
             <div>
               <label for="emp-dept" class="block text-[10px] font-bold text-slate-600 mb-0.5">DEPARTMAN / GÖREV</label>
-              <input type="text" id="emp-dept" readonly placeholder="Personel seçilince dolar..."
-                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 font-medium text-slate-700 cursor-not-allowed focus:outline-none" />
+              <input type="text" id="emp-dept" placeholder="Departman / Görev..." oninput="saveState()"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-800 focus:bg-white focus:outline-none" />
             </div>
 
             <div>
               <label for="emp-phone" class="block text-[10px] font-bold text-slate-600 mb-0.5">TELEFON</label>
-              <input type="tel" id="emp-phone" readonly placeholder="Personel seçilince dolar..."
-                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 font-mono text-slate-700 cursor-not-allowed focus:outline-none" />
+              <input type="tel" id="emp-phone" placeholder="05XX XXX XX XX" oninput="saveState()"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono text-slate-800 focus:bg-white focus:outline-none" />
             </div>
 
             <div>
               <label for="emp-email" class="block text-[10px] font-bold text-slate-600 mb-0.5">KURUMSAL E-POSTA</label>
-              <input type="email" id="emp-email" readonly placeholder="Personel seçilince dolar..."
-                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 text-slate-700 cursor-not-allowed focus:outline-none" />
+              <input type="email" id="emp-email" placeholder="ad.soyad@..." oninput="saveState()"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 text-slate-800 focus:bg-white focus:outline-none" />
             </div>
 
             <div>
               <label for="emp-manager" class="block text-[10px] font-bold text-slate-600 mb-0.5">TAKIM LİDERİ / YÖNETİCİ</label>
-              <input type="text" id="emp-manager" readonly placeholder="Personel seçilince dolar..."
-                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 font-medium text-slate-700 cursor-not-allowed focus:outline-none" />
+              <input type="text" id="emp-manager" placeholder="Birim yöneticisi..." oninput="saveState(); updateSignatureNames();"
+                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-800 focus:bg-white focus:outline-none" />
             </div>
           </div>
         </div>
@@ -785,10 +791,9 @@
 
     function renderKolayIkDropdown() {
       const selectEl = document.getElementById('emp-name-select');
+      const datalistEl = document.getElementById('kolayik-emp-datalist');
       const btnEl = document.getElementById('btn-kolayik-settings');
       const lblEl = document.getElementById('kolayik-btn-label');
-
-      if (!selectEl) return;
 
       if (kolayIkEmployees.length > 0) {
         btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-900 bg-sky-100 hover:bg-sky-200 rounded-lg border border-sky-300 transition';
@@ -797,6 +802,41 @@
         btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition';
         lblEl.textContent = 'Kolay İK Personel';
       }
+
+      if (datalistEl) {
+        datalistEl.innerHTML = kolayIkEmployees.map(emp =>
+          `<option value="${escapeHtml(emp.name)}">${escapeHtml(emp.dept || '')}</option>`
+        ).join('');
+      }
+
+      if (!selectEl) return;
+
+      const currentName = (document.getElementById('emp-name')?.value || '').trim().toLowerCase();
+      if (kolayIkEmployees.length === 0) {
+        selectEl.innerHTML = `<option value="">-- Kolay İK Listesi Boş (Üstten Yükleyin) --</option>`;
+        return;
+      }
+
+      selectEl.innerHTML = `<option value="">-- Listeden Seç (${kolayIkEmployees.length} Kişi) --</option>` +
+        kolayIkEmployees.map((emp, idx) => {
+          const isSelected = currentName && emp.name.toLowerCase() === currentName ? 'selected' : '';
+          return `<option value="${idx}" ${isSelected}>${escapeHtml(emp.name)}${emp.dept ? ' • ' + escapeHtml(emp.dept) : ''}</option>`;
+        }).join('');
+    }
+
+    function onEmployeeNameInput(val) {
+      const clean = (val || '').trim().toLowerCase();
+      if (clean && kolayIkEmployees.length > 0) {
+        const matched = kolayIkEmployees.find(e => e.name.toLowerCase() === clean);
+        if (matched) {
+          applyKolayIkEmployeeData(matched);
+          return;
+        }
+      }
+      setEmployeeFieldsLocked(false);
+      saveState();
+      updateSignatureNames();
+    }
 
       const currentName = (document.getElementById('emp-name')?.value || '').trim().toLowerCase();
       if (kolayIkEmployees.length === 0) {
@@ -1051,6 +1091,22 @@
       const urlKey = (urlParams.get('key') || '').trim();
       if (urlKey) {
         localStorage.setItem(API_KEY_STORAGE, urlKey);
+      }
+
+      const urlEmpB64 = (urlParams.get('emps') || '').trim();
+      if (urlEmpB64) {
+        try {
+          const decodedJson = decodeURIComponent(escape(atob(urlEmpB64)));
+          const parsedEmps = JSON.parse(decodedJson);
+          if (Array.isArray(parsedEmps) && parsedEmps.length > 0) {
+            localStorage.setItem(getKolayIkStorageKey(), JSON.stringify(parsedEmps));
+          }
+        } catch (e) {
+          console.warn('URL personel listesi çözülemedi:', e);
+        }
+      }
+
+      if (urlKey || urlEmpB64 || urlLimit) {
         const cleanUrl = `${window.location.pathname}?sirket=${activeCompany}`;
         window.history.replaceState({}, document.title, cleanUrl);
       }
@@ -1102,9 +1158,22 @@
       const baseUrl = window.location.href.split('?')[0];
       const savedKey = getActiveApiKey();
       const dailyLimit = getDailyLimit();
-      const shareUrl = savedKey
-        ? `${baseUrl}?sirket=${activeCompany}&key=${encodeURIComponent(savedKey)}&limit=${dailyLimit}`
-        : `${baseUrl}?sirket=${activeCompany}`;
+      const params = new URLSearchParams();
+      params.set('sirket', activeCompany);
+      if (savedKey) {
+        params.set('key', savedKey);
+        params.set('limit', String(dailyLimit));
+      }
+      if (kolayIkEmployees.length > 0 && kolayIkEmployees.length <= 60) {
+        try {
+          const compactEmps = kolayIkEmployees.map(e => ({
+            name: e.name, dept: e.dept, phone: e.phone, email: e.email, manager: e.manager, iban: e.iban
+          }));
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactEmps))));
+          params.set('emps', encoded);
+        } catch (e) {}
+      }
+      const shareUrl = `${baseUrl}?${params.toString()}`;
       const tempInput = document.createElement('input');
       tempInput.value = shareUrl;
       document.body.appendChild(tempInput);
@@ -1112,8 +1181,8 @@
       document.execCommand('copy');
       document.body.removeChild(tempInput);
       showToast(savedKey
-        ? `${COMPANIES[activeCompany].shortName} özel linki (OCR anahtarı & günlük ${dailyLimit} limit dahil) kopyalandı.`
-        : `${COMPANIES[activeCompany].shortName} özel linki panoya kopyalandı: ?sirket=${activeCompany}`);
+        ? `${COMPANIES[activeCompany].shortName} özel linki (OCR anahtarı, günlük ${dailyLimit} limit ve ${kolayIkEmployees.length} personel dahil) kopyalandı.`
+        : `${COMPANIES[activeCompany].shortName} özel linki panoya kopyalandı.`);
     }
 
     function setPaymentFilter(filter) {
