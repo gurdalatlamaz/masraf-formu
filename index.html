@@ -612,15 +612,19 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input type="password" id="kolayik-api-token" placeholder="Kolay İK Bearer API Token..."
-              class="sm:col-span-8 font-mono text-xs bg-white border border-sky-300 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none" />
+              class="sm:col-span-6 font-mono text-xs bg-white border border-sky-300 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none" />
+            <input type="url" id="kolayik-proxy-url" placeholder="Cloudflare Proxy URL (https://...workers.dev)"
+              class="sm:col-span-6 font-mono text-xs bg-white border border-sky-300 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-600">
+              Tarayıcı CORS engelini aşmak için oluşturduğunuz Cloudflare Worker <strong>.workers.dev</strong> adresini sağ kutuya yapıştırın.
+            </p>
             <button onclick="fetchKolayIkEmployees()"
-              class="sm:col-span-4 px-3 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-sm transition">
+              class="shrink-0 px-3.5 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-sm transition">
               Kolay İK'dan Çek
             </button>
           </div>
-          <p class="text-[11px] text-slate-600">
-            Not: Tarayıcı CORS kısıtı nedeniyle doğrudan API bağlantısı engellenirse aşağıdaki <strong>2. Yöntem (Excel / CSV veya Yapıştır)</strong> ile listeyi 5 saniyede aktarabilirsiniz.
-          </p>
         </div>
 
         <!-- Yöntem 2: Excel/CSV Yükleme veya Toplu Yapıştırma -->
@@ -838,19 +842,6 @@
       updateSignatureNames();
     }
 
-      const currentName = (document.getElementById('emp-name')?.value || '').trim().toLowerCase();
-      if (kolayIkEmployees.length === 0) {
-        selectEl.innerHTML = `<option value="">-- Önce Kolay İK Personel Listesi Yükleyin --</option>`;
-        return;
-      }
-
-      selectEl.innerHTML = `<option value="">-- Personel Seçiniz (${kolayIkEmployees.length} Kişi) --</option>` +
-        kolayIkEmployees.map((emp, idx) => {
-          const isSelected = currentName && emp.name.toLowerCase() === currentName ? 'selected' : '';
-          return `<option value="${idx}" ${isSelected}>${escapeHtml(emp.name)}${emp.dept ? ' • ' + escapeHtml(emp.dept) : ''}</option>`;
-        }).join('');
-    }
-
     function applyKolayIkEmployeeData(emp) {
       if (!emp) return;
       document.getElementById('emp-name').value = emp.name || '';
@@ -886,6 +877,7 @@
     function openKolayIkModal() {
       document.getElementById('kolayik-modal-company').textContent = COMPANIES[activeCompany].shortName;
       document.getElementById('kolayik-api-token').value = localStorage.getItem('fga_y3d_kolayik_token') || '';
+      document.getElementById('kolayik-proxy-url').value = localStorage.getItem('fga_y3d_kolayik_proxy') || '';
       document.getElementById('kolayik-count-info').textContent = `Kayıtlı personel (${COMPANIES[activeCompany].shortName}): ${kolayIkEmployees.length} kişi`;
       document.getElementById('kolayik-bulk-textarea').value = kolayIkEmployees.map(e =>
         [e.name, e.dept, e.phone, e.email, e.manager, e.iban].join(';')
@@ -945,15 +937,23 @@
 
     async function fetchKolayIkEmployees() {
       const token = (document.getElementById('kolayik-api-token').value || '').trim();
+      const proxyUrl = (document.getElementById('kolayik-proxy-url').value || '').trim();
       if (!token) {
         showToast('Lütfen Kolay İK API Token girin.');
         return;
       }
       localStorage.setItem('fga_y3d_kolayik_token', token);
-      showToast('Kolay İK API üzerinden personel listesi çekiliyor...');
+      if (proxyUrl) {
+        localStorage.setItem('fga_y3d_kolayik_proxy', proxyUrl);
+      } else {
+        localStorage.removeItem('fga_y3d_kolayik_proxy');
+      }
+      showToast(proxyUrl ? 'Cloudflare Proxy üzerinden Kolay İK personelleri çekiliyor...' : 'Kolay İK API üzerinden personel listesi çekiliyor...');
+
+      const targetEndpoint = proxyUrl || 'https://api.kolayik.com/v2/person/list';
 
       try {
-        const res = await fetch('https://api.kolayik.com/v2/person/list', {
+        const res = await fetch(targetEndpoint, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -979,7 +979,9 @@
         closeKolayIkModal();
       } catch (err) {
         console.warn('Kolay İK API CORS/Bağlantı hatası:', err);
-        showToast('Tarayıcı CORS güvenliği API erişimini engelledi. Lütfen 2. Yöntem (Excel/CSV) ile aktarın.');
+        showToast(proxyUrl
+          ? 'Proxy bağlantısında hata oluştu; Worker adresini ve Kolay İK Token yetkisini (person:list) kontrol edin.'
+          : 'Tarayıcı CORS güvenliği engelledi. Sağdaki kutuya Cloudflare Proxy URL girin veya 2. Yöntem ile aktarın.');
       }
     }
 
