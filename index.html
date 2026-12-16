@@ -99,6 +99,12 @@
 
       <!-- Aksiyon Butonları -->
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-kolayik-settings" onclick="openKolayIkModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span id="kolayik-btn-label">Kolay İK Personel</span>
+        </button>
+
         <button id="btn-api-settings" onclick="openApiModal()"
           class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
@@ -228,14 +234,25 @@
 
         <!-- Formu Dolduran Personelin Detaylı Bilgileri -->
         <div class="bg-white px-2.5 py-2 border-b border-slate-300">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">
-            FORMU DOLDURAN PERSONEL BİLGİLERİ
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+              FORMU DOLDURAN PERSONEL BİLGİLERİ
+            </span>
+            <div id="employee-picker-bar" class="no-print hidden flex items-center gap-1.5">
+              <label for="emp-select-dropdown" class="text-[10px] font-bold text-sky-800">Kolay İK'dan Seç:</label>
+              <select id="emp-select-dropdown" onchange="onSelectKolayIkEmployee(this.value)"
+                class="text-[11px] font-bold bg-sky-50 border border-sky-300 text-sky-950 rounded px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <option value="">-- Personel Seçiniz --</option>
+              </select>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
             <div class="lg:col-span-2">
               <label for="emp-name" class="block text-[10px] font-bold text-slate-600 mb-0.5">AD SOYAD *</label>
-              <input type="text" id="emp-name" placeholder="Ad Soyad giriniz..." oninput="saveState(); updateSignatureNames();"
+              <input type="text" id="emp-name" list="kolayik-names-datalist" placeholder="Listeden seçin veya Ad Soyad yazın..."
+                oninput="onEmpNameInput(this.value)"
                 class="print-header-input w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <datalist id="kolayik-names-datalist"></datalist>
             </div>
 
             <div>
@@ -532,9 +549,20 @@
           <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..."
             class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="gemini-daily-limit-input" class="block text-[11px] font-bold text-slate-800 mb-1">GÜNLÜK MAKSİMUM İSTEK LİMİTİ</label>
+            <input type="number" min="1" max="5000" id="gemini-daily-limit-input" value="200"
+              class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 flex flex-col justify-center">
+            <span class="text-[10px] font-bold text-slate-500">BUGÜNKÜ OCR KULLANIMI</span>
+            <span id="gemini-usage-today-label" class="text-xs font-extrabold font-mono text-slate-900 mt-0.5">0 / 200 istek</span>
+          </div>
+        </div>
         <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-900 space-y-1">
           <div class="font-bold">Ekip İçin Pratik İpucu:</div>
-          <div>Anahtarı kaydedip ardından üstteki <strong>"Şirket Linkini Kopyala"</strong> butonuna bastığınızda, anahtar linke gömülü olarak kopyalanır; Teams sekmesine bu linki yapıştırdığınızda ekibiniz hiç ayar yapmadan doğrudan kullanabilir.</div>
+          <div>Anahtarı ve günlük limiti kaydedip ardından üstteki <strong>"Şirket Linkini Kopyala"</strong> butonuna bastığınızda, her iki ayar da linke gömülü olarak kopyalanır; Teams sekmesine bu linki yapıştırdığınızda belirlediğiniz günlük limit aktif olur.</div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
           <button onclick="clearApiKey()"
@@ -545,6 +573,75 @@
             class="px-4 py-1.5 text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-800 rounded-lg shadow-sm transition">
             Kaydet ve Aktifleştir
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOLAY İK PERSONEL LİSTESİ & API ENTEGRASYON MODALI -->
+  <div id="kolayik-modal" onclick="closeKolayIkModal()" class="no-print hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="users" class="w-4 h-4 text-sky-700"></i>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-900">Kolay İK Personel Listesi Entegrasyonu (<span id="kolayik-modal-company">FGA</span>)</span>
+        </div>
+        <button onclick="closeKolayIkModal()" class="p-1 rounded-lg hover:bg-slate-200 text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs text-slate-700 max-h-[80vh] overflow-y-auto">
+        <!-- Yöntem 1: Kolay İK API Token ile Canlı Çekme -->
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2">
+          <div class="font-bold text-sky-950 flex items-center justify-between">
+            <span>1. Yöntem: Kolay İK API Token ile Otomatik Çek</span>
+            <span class="text-[10px] font-normal text-sky-700">Ayarlar &gt; API Erişimi</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="password" id="kolayik-api-token" placeholder="Kolay İK Bearer API Token..."
+              class="sm:col-span-8 font-mono text-xs bg-white border border-sky-300 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none" />
+            <button onclick="fetchKolayIkEmployees()"
+              class="sm:col-span-4 px-3 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-sm transition">
+              Kolay İK'dan Çek
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            Not: Tarayıcı CORS kısıtı nedeniyle doğrudan API bağlantısı engellenirse aşağıdaki <strong>2. Yöntem (Excel / CSV veya Yapıştır)</strong> ile listeyi 5 saniyede aktarabilirsiniz.
+          </p>
+        </div>
+
+        <!-- Yöntem 2: Excel/CSV Yükleme veya Toplu Yapıştırma -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-900">2. Yöntem: Kolay İK Excel / CSV Yükle veya Yapıştır</span>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-800 font-bold text-[11px] rounded-lg border border-slate-300 cursor-pointer">
+              <i data-lucide="file-up" class="w-3.5 h-3.5 text-sky-700"></i>
+              <span>CSV / TXT Dosyası Seç</span>
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="importKolayIkCsvFile(this.files[0])" />
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Kolay İK &gt; Çalışanlar ekranından kopyaladığınız satırları yapıştırın. Sütun sırası:
+            <code class="bg-white px-1 py-0.5 rounded border border-slate-200 text-[10px]">Ad Soyad ; Departman ; Telefon ; E-Posta ; Takım Lideri ; IBAN</code>
+          </p>
+          <textarea id="kolayik-bulk-textarea" rows="5"
+            placeholder="Ahmet Yılmaz;Kurumsal Satış;0532 555 44 33;ahmet.yilmaz@fga.com.tr;Mehmet Demir;TR12 0006...&#10;Ayşe Kaya;Teknik Destek;0533 444 22 11;ayse.kaya@fga.com.tr;Caner Özkan;TR45 0001..."
+            class="w-full font-mono text-[11px] bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <span id="kolayik-count-info" class="text-[11px] font-semibold text-slate-600">Kayıtlı personel: 0 kişi</span>
+          <div class="flex items-center gap-2">
+            <button onclick="clearKolayIkEmployees()"
+              class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition">
+              Listeyi Temizle
+            </button>
+            <button onclick="saveKolayIkBulkList()"
+              class="px-4 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-sm transition">
+              Personel Listesini Kaydet
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -596,7 +693,216 @@
     let activeCompany = 'fga';
     let paymentFilter = 'ALL';
     let rows = [];
+    let kolayIkEmployees = [];
     const API_KEY_STORAGE = 'fga_y3d_gemini_ocr_key';
+    const DAILY_LIMIT_STORAGE = 'fga_y3d_gemini_daily_limit';
+    const DAILY_USAGE_STORAGE = 'fga_y3d_gemini_daily_usage';
+    const DEFAULT_DAILY_LIMIT = 200;
+
+    function getDailyLimit() {
+      const val = parseInt(localStorage.getItem(DAILY_LIMIT_STORAGE), 10);
+      return (!isNaN(val) && val > 0) ? val : DEFAULT_DAILY_LIMIT;
+    }
+
+    function getTodayUsageCount() {
+      const today = new Date().toISOString().split('T')[0];
+      try {
+        const raw = localStorage.getItem(DAILY_USAGE_STORAGE);
+        if (!raw) return 0;
+        const parsed = JSON.parse(raw);
+        return parsed.date === today ? (parseInt(parsed.count, 10) || 0) : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function incrementTodayUsageCount() {
+      const today = new Date().toISOString().split('T')[0];
+      const nextCount = getTodayUsageCount() + 1;
+      localStorage.setItem(DAILY_USAGE_STORAGE, JSON.stringify({ date: today, count: nextCount }));
+      updateApiButtonStatus();
+      return nextCount;
+    }
+
+    function getKolayIkStorageKey() {
+      return `fga_y3d_kolayik_employees_${activeCompany}`;
+    }
+
+    function loadKolayIkEmployees() {
+      try {
+        const raw = localStorage.getItem(getKolayIkStorageKey());
+        kolayIkEmployees = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        kolayIkEmployees = [];
+      }
+      renderKolayIkDropdown();
+    }
+
+    function renderKolayIkDropdown() {
+      const pickerBar = document.getElementById('employee-picker-bar');
+      const selectEl = document.getElementById('emp-select-dropdown');
+      const datalistEl = document.getElementById('kolayik-names-datalist');
+      const btnEl = document.getElementById('btn-kolayik-settings');
+      const lblEl = document.getElementById('kolayik-btn-label');
+
+      if (!selectEl || !datalistEl) return;
+
+      if (kolayIkEmployees.length > 0) {
+        pickerBar.classList.remove('hidden');
+        btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-900 bg-sky-100 hover:bg-sky-200 rounded-lg border border-sky-300 transition';
+        lblEl.textContent = `Personeller (${kolayIkEmployees.length})`;
+      } else {
+        pickerBar.classList.add('hidden');
+        btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition';
+        lblEl.textContent = 'Kolay İK Personel';
+      }
+
+      selectEl.innerHTML = `<option value="">-- Listeden Seçin (${kolayIkEmployees.length} Kişi) --</option>` +
+        kolayIkEmployees.map((emp, idx) =>
+          `<option value="${idx}">${escapeHtml(emp.name)}${emp.dept ? ' (' + escapeHtml(emp.dept) + ')' : ''}</option>`
+        ).join('');
+
+      datalistEl.innerHTML = kolayIkEmployees.map(emp =>
+        `<option value="${escapeHtml(emp.name)}">${escapeHtml(emp.dept || '')}</option>`
+      ).join('');
+    }
+
+    function applyKolayIkEmployeeData(emp) {
+      if (!emp) return;
+      document.getElementById('emp-name').value = emp.name || '';
+      document.getElementById('emp-dept').value = emp.dept || '';
+      document.getElementById('emp-phone').value = emp.phone || '';
+      document.getElementById('emp-email').value = emp.email || '';
+      document.getElementById('emp-manager').value = emp.manager || '';
+      if (emp.iban && !document.getElementById('emp-iban').value.trim()) {
+        document.getElementById('emp-iban').value = emp.iban;
+      }
+      saveState();
+      updateSignatureNames();
+      showToast(`${emp.name} bilgileri otomatik dolduruldu.`);
+    }
+
+    function onSelectKolayIkEmployee(indexStr) {
+      if (indexStr === '') return;
+      const emp = kolayIkEmployees[parseInt(indexStr, 10)];
+      applyKolayIkEmployeeData(emp);
+    }
+
+    function onEmpNameInput(val) {
+      saveState();
+      updateSignatureNames();
+      const match = kolayIkEmployees.find(e => e.name.toLowerCase() === (val || '').trim().toLowerCase());
+      if (match) {
+        applyKolayIkEmployeeData(match);
+      }
+    }
+
+    function openKolayIkModal() {
+      document.getElementById('kolayik-modal-company').textContent = COMPANIES[activeCompany].shortName;
+      document.getElementById('kolayik-api-token').value = localStorage.getItem('fga_y3d_kolayik_token') || '';
+      document.getElementById('kolayik-count-info').textContent = `Kayıtlı personel (${COMPANIES[activeCompany].shortName}): ${kolayIkEmployees.length} kişi`;
+      document.getElementById('kolayik-bulk-textarea').value = kolayIkEmployees.map(e =>
+        [e.name, e.dept, e.phone, e.email, e.manager, e.iban].join(';')
+      ).join('\n');
+      document.getElementById('kolayik-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeKolayIkModal() {
+      document.getElementById('kolayik-modal').classList.add('hidden');
+    }
+
+    function parseEmployeeLines(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const list = [];
+      for (const line of lines) {
+        const sep = line.includes('\t') ? '\t' : (line.includes(';') ? ';' : ',');
+        const parts = line.split(sep).map(p => p.trim().replace(/^"|"$/g, ''));
+        if (!parts[0] || parts[0].toLowerCase() === 'ad soyad') continue;
+        list.push({
+          name: parts[0] || '',
+          dept: parts[1] || '',
+          phone: parts[2] || '',
+          email: parts[3] || '',
+          manager: parts[4] || '',
+          iban: parts[5] || ''
+        });
+      }
+      return list;
+    }
+
+    function saveKolayIkBulkList() {
+      const raw = document.getElementById('kolayik-bulk-textarea').value;
+      const parsed = parseEmployeeLines(raw);
+      kolayIkEmployees = parsed;
+      localStorage.setItem(getKolayIkStorageKey(), JSON.stringify(kolayIkEmployees));
+      renderKolayIkDropdown();
+      closeKolayIkModal();
+      showToast(`${COMPANIES[activeCompany].shortName} için ${kolayIkEmployees.length} personel kaydedildi.`);
+    }
+
+    function importKolayIkCsvFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('kolayik-bulk-textarea').value = reader.result;
+        showToast('Dosya içeriği okundu, kontrol edip Kaydet butonuna basın.');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function clearKolayIkEmployees() {
+      kolayIkEmployees = [];
+      localStorage.removeItem(getKolayIkStorageKey());
+      document.getElementById('kolayik-bulk-textarea').value = '';
+      renderKolayIkDropdown();
+      closeKolayIkModal();
+      showToast('Kayıtlı personel listesi temizlendi.');
+    }
+
+    async function fetchKolayIkEmployees() {
+      const token = (document.getElementById('kolayik-api-token').value || '').trim();
+      if (!token) {
+        showToast('Lütfen Kolay İK API Token girin.');
+        return;
+      }
+      localStorage.setItem('fga_y3d_kolayik_token', token);
+      showToast('Kolay İK API bağlantısı deneniyor...');
+
+      try {
+        const res = await fetch('https://api.kolayik.com/v2/person/list', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ status: 'active' })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const items = json?.data?.items || json?.data || [];
+        if (!Array.isArray(items) || items.length === 0) {
+          throw new Error('Personel kaydı dönmedi');
+        }
+        kolayIkEmployees = items.map(p => ({
+          name: `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.fullName || '',
+          dept: p.department?.name || p.title || '',
+          phone: p.mobilePhone || p.workPhone || '',
+          email: p.workEmail || p.email || '',
+          manager: p.manager?.fullName || '',
+          iban: p.iban || ''
+        })).filter(e => e.name);
+
+        localStorage.setItem(getKolayIkStorageKey(), JSON.stringify(kolayIkEmployees));
+        renderKolayIkDropdown();
+        closeKolayIkModal();
+        showToast(`Kolay İK'dan ${kolayIkEmployees.length} aktif personel çekildi!`);
+      } catch (err) {
+        console.warn('Kolay İK doğrudan tarayıcı erişimi CORS/yetki hatası:', err);
+        showToast('Tarayıcı güvenliği (CORS) doğrudan bağlantıyı engelledi; 2. Yöntem ile CSV/Excel yapıştırabilirsiniz.');
+      }
+    }
 
     function getActiveApiKey() {
       return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
@@ -607,9 +913,14 @@
       const lbl = document.getElementById('api-btn-label');
       if (!btn || !lbl) return;
       const hasKey = Boolean(getActiveApiKey());
+      const limit = getDailyLimit();
+      const used = getTodayUsageCount();
       if (hasKey) {
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition';
-        lbl.textContent = 'OCR Aktif';
+        const isLimitReached = used >= limit;
+        btn.className = isLimitReached
+          ? 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition';
+        lbl.textContent = `OCR Aktif (${used}/${limit})`;
       } else {
         btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition';
         lbl.textContent = 'OCR API Anahtarı';
@@ -618,6 +929,10 @@
 
     function openApiModal() {
       document.getElementById('gemini-api-key-input').value = getActiveApiKey();
+      const limit = getDailyLimit();
+      const used = getTodayUsageCount();
+      document.getElementById('gemini-daily-limit-input').value = limit;
+      document.getElementById('gemini-usage-today-label').textContent = `${used} / ${limit} istek`;
       document.getElementById('api-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -628,19 +943,24 @@
 
     function saveApiKey() {
       const val = (document.getElementById('gemini-api-key-input').value || '').trim();
+      const limitVal = parseInt(document.getElementById('gemini-daily-limit-input').value, 10);
       if (!val) {
         showToast('Lütfen geçerli bir Gemini API anahtarı girin.');
         return;
       }
+      const safeLimit = (!isNaN(limitVal) && limitVal > 0) ? limitVal : DEFAULT_DAILY_LIMIT;
       localStorage.setItem(API_KEY_STORAGE, val);
+      localStorage.setItem(DAILY_LIMIT_STORAGE, String(safeLimit));
       updateApiButtonStatus();
       closeApiModal();
-      showToast('OCR API anahtarı kaydedildi ve aktifleştirildi.');
+      showToast(`OCR API anahtarı ve günlük ${safeLimit} istek limiti kaydedildi.`);
     }
 
     function clearApiKey() {
       localStorage.removeItem(API_KEY_STORAGE);
+      localStorage.removeItem(DAILY_LIMIT_STORAGE);
       document.getElementById('gemini-api-key-input').value = '';
+      document.getElementById('gemini-daily-limit-input').value = String(DEFAULT_DAILY_LIMIT);
       updateApiButtonStatus();
       closeApiModal();
       showToast('Kayıtlı API anahtarı silindi.');
@@ -655,6 +975,11 @@
         activeCompany = 'fga';
       }
 
+      const urlLimit = parseInt(urlParams.get('limit'), 10);
+      if (!isNaN(urlLimit) && urlLimit > 0) {
+        localStorage.setItem(DAILY_LIMIT_STORAGE, String(urlLimit));
+      }
+
       const urlKey = (urlParams.get('key') || '').trim();
       if (urlKey) {
         localStorage.setItem(API_KEY_STORAGE, urlKey);
@@ -667,6 +992,7 @@
 
       updateApiButtonStatus();
       applyCompanyUI();
+      loadKolayIkEmployees();
       loadSavedState();
       if (rows.length === 0) {
         addEmptyRow();
@@ -678,6 +1004,7 @@
       saveState();
       activeCompany = companyKey;
       applyCompanyUI();
+      loadKolayIkEmployees();
       loadSavedState();
       if (rows.length === 0) {
         addEmptyRow();
@@ -706,8 +1033,9 @@
     function copyCompanyLink() {
       const baseUrl = window.location.href.split('?')[0];
       const savedKey = getActiveApiKey();
+      const dailyLimit = getDailyLimit();
       const shareUrl = savedKey
-        ? `${baseUrl}?sirket=${activeCompany}&key=${encodeURIComponent(savedKey)}`
+        ? `${baseUrl}?sirket=${activeCompany}&key=${encodeURIComponent(savedKey)}&limit=${dailyLimit}`
         : `${baseUrl}?sirket=${activeCompany}`;
       const tempInput = document.createElement('input');
       tempInput.value = shareUrl;
@@ -716,7 +1044,7 @@
       document.execCommand('copy');
       document.body.removeChild(tempInput);
       showToast(savedKey
-        ? `${COMPANIES[activeCompany].shortName} özel linki (OCR anahtarı dahil) panoya kopyalandı.`
+        ? `${COMPANIES[activeCompany].shortName} özel linki (OCR anahtarı & günlük ${dailyLimit} limit dahil) kopyalandı.`
         : `${COMPANIES[activeCompany].shortName} özel linki panoya kopyalandı: ?sirket=${activeCompany}`);
     }
 
@@ -1287,6 +1615,13 @@
     }
 
     async function analyzePageWithGemini(dataUrl) {
+      const limit = getDailyLimit();
+      const used = getTodayUsageCount();
+      if (used >= limit) {
+        showToast(`Günlük maksimum AI OCR limitine (${limit}/${limit} istek) ulaşıldı. Yarın sıfırlanacaktır.`);
+        return [];
+      }
+
       const base64Data = dataUrl.split(',')[1];
       const apiKey = getActiveApiKey();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1344,6 +1679,7 @@ KESİN KURALLAR:
           throw new Error(`API Hatası: ${response.status}`);
         }
 
+        incrementTodayUsageCount();
         const result = await response.json();
         const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
         const parsed = JSON.parse(rawText);
