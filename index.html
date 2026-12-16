@@ -244,45 +244,45 @@
                 <span>Kolay İK Otomatik Dolum Aktif</span>
               </span>
             </div>
-            <div id="employee-picker-bar" class="no-print hidden flex items-center gap-1.5">
-              <label for="emp-select-dropdown" class="text-[10px] font-bold text-sky-800">Personel Seçiniz:</label>
-              <select id="emp-select-dropdown" onchange="onSelectKolayIkEmployee(this.value)"
-                class="text-[11px] font-bold bg-sky-50 border border-sky-300 text-sky-950 rounded px-2.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-sky-500">
-                <option value="">-- Personel Seçiniz --</option>
-              </select>
-            </div>
+            <button type="button" onclick="openKolayIkModal()"
+              class="no-print inline-flex items-center gap-1 text-[10px] font-bold text-sky-800 hover:text-sky-950 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded px-2 py-0.5 transition">
+              <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>
+              <span>Kolay İK Listesini Güncelle</span>
+            </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 text-xs">
             <div class="lg:col-span-2">
-              <label for="emp-name" class="block text-[10px] font-bold text-slate-600 mb-0.5">AD SOYAD *</label>
-              <input type="text" id="emp-name" list="kolayik-names-datalist" placeholder="Yukarıdan seçin veya Ad Soyad yazın..."
-                oninput="onEmpNameInput(this.value)"
-                class="print-header-input w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <datalist id="kolayik-names-datalist"></datalist>
+              <label for="emp-name-select" class="block text-[10px] font-bold text-slate-600 mb-0.5">AD SOYAD *</label>
+              <select id="emp-name-select" onchange="onSelectKolayIkEmployee(this.value)"
+                class="no-print w-full bg-sky-50/70 border border-sky-300 rounded px-2 py-1 font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer">
+                <option value="">-- Personel Seçiniz --</option>
+              </select>
+              <input type="text" id="emp-name" readonly
+                class="hidden print-only w-full font-bold text-slate-900" />
             </div>
 
             <div>
               <label for="emp-dept" class="block text-[10px] font-bold text-slate-600 mb-0.5">DEPARTMAN / GÖREV</label>
-              <input type="text" id="emp-dept" placeholder="Otomatik dolar..." oninput="saveState();"
-                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="text" id="emp-dept" readonly placeholder="Personel seçilince dolar..."
+                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 font-medium text-slate-700 cursor-not-allowed focus:outline-none" />
             </div>
 
             <div>
               <label for="emp-phone" class="block text-[10px] font-bold text-slate-600 mb-0.5">TELEFON</label>
-              <input type="tel" id="emp-phone" placeholder="Otomatik dolar..." oninput="saveState();"
-                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="tel" id="emp-phone" readonly placeholder="Personel seçilince dolar..."
+                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 font-mono text-slate-700 cursor-not-allowed focus:outline-none" />
             </div>
 
             <div>
               <label for="emp-email" class="block text-[10px] font-bold text-slate-600 mb-0.5">KURUMSAL E-POSTA</label>
-              <input type="email" id="emp-email" placeholder="Otomatik dolar..." oninput="saveState();"
-                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="email" id="emp-email" readonly placeholder="Personel seçilince dolar..."
+                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 text-slate-700 cursor-not-allowed focus:outline-none" />
             </div>
 
             <div>
               <label for="emp-manager" class="block text-[10px] font-bold text-slate-600 mb-0.5">TAKIM LİDERİ / YÖNETİCİ</label>
-              <input type="text" id="emp-manager" placeholder="Otomatik dolar..." oninput="saveState(); updateSignatureNames();"
-                class="emp-autofill-field w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="text" id="emp-manager" readonly placeholder="Personel seçilince dolar..."
+                class="emp-autofill-field w-full bg-slate-100 border border-slate-300 rounded px-2 py-1 font-medium text-slate-700 cursor-not-allowed focus:outline-none" />
             </div>
           </div>
         </div>
@@ -709,34 +709,31 @@
     }
 
     function renderKolayIkDropdown() {
-      const pickerBar = document.getElementById('employee-picker-bar');
-      const selectEl = document.getElementById('emp-select-dropdown');
-      const datalistEl = document.getElementById('kolayik-names-datalist');
+      const selectEl = document.getElementById('emp-name-select');
       const btnEl = document.getElementById('btn-kolayik-settings');
       const lblEl = document.getElementById('kolayik-btn-label');
 
-      if (!selectEl || !datalistEl) return;
+      if (!selectEl) return;
 
       if (kolayIkEmployees.length > 0) {
-        pickerBar.classList.remove('hidden');
         btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-900 bg-sky-100 hover:bg-sky-200 rounded-lg border border-sky-300 transition';
         lblEl.textContent = `Personeller (${kolayIkEmployees.length})`;
       } else {
-        pickerBar.classList.add('hidden');
         btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition';
         lblEl.textContent = 'Kolay İK Personel';
       }
 
       const currentName = (document.getElementById('emp-name')?.value || '').trim().toLowerCase();
+      if (kolayIkEmployees.length === 0) {
+        selectEl.innerHTML = `<option value="">-- Önce Kolay İK Personel Listesi Yükleyin --</option>`;
+        return;
+      }
+
       selectEl.innerHTML = `<option value="">-- Personel Seçiniz (${kolayIkEmployees.length} Kişi) --</option>` +
         kolayIkEmployees.map((emp, idx) => {
           const isSelected = currentName && emp.name.toLowerCase() === currentName ? 'selected' : '';
           return `<option value="${idx}" ${isSelected}>${escapeHtml(emp.name)}${emp.dept ? ' • ' + escapeHtml(emp.dept) : ''}</option>`;
         }).join('');
-
-      datalistEl.innerHTML = kolayIkEmployees.map(emp =>
-        `<option value="${escapeHtml(emp.name)}">${escapeHtml(emp.dept || '')}</option>`
-      ).join('');
     }
 
     function applyKolayIkEmployeeData(emp) {
@@ -757,7 +754,14 @@
 
     function onSelectKolayIkEmployee(indexStr) {
       if (indexStr === '') {
+        document.getElementById('emp-name').value = '';
+        document.getElementById('emp-dept').value = '';
+        document.getElementById('emp-phone').value = '';
+        document.getElementById('emp-email').value = '';
+        document.getElementById('emp-manager').value = '';
         setEmployeeFieldsLocked(false);
+        saveState();
+        updateSignatureNames();
         return;
       }
       const emp = kolayIkEmployees[parseInt(indexStr, 10)];
