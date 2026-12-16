@@ -710,12 +710,25 @@
     const API_KEY_STORAGE = 'fga_y3d_gemini_api_key';
     const DAILY_LIMIT_STORAGE = 'fga_y3d_gemini_daily_limit';
     const DAILY_USAGE_STORAGE = 'fga_y3d_gemini_daily_usage';
+    const KOLAYIK_MASTER_STORAGE = 'fga_y3d_kolayik_master_pool';
     const DEFAULT_DAILY_LIMIT = 200;
 
     let activeCompany = 'fga';
     let paymentFilter = 'ALL';
     let rows = [];
     let kolayIkEmployees = [];
+
+    function normalizeTr(str) {
+      return String(str || '')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ı/g, 'i')
+        .replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u')
+        .replace(/ş/g, 's')
+        .replace(/ö/g, 'o')
+        .replace(/ç/g, 'c')
+        .trim();
+    }
 
     function getDailyLimit() {
       const val = parseInt(localStorage.getItem(DAILY_LIMIT_STORAGE) || '', 10);
@@ -745,9 +758,16 @@
     }
 
     function detectCompanyFromEmployee(emp) {
-      const email = (emp.email || '').toLowerCase();
-      const companyText = (emp.company || '').toLowerCase();
-      if (email.includes('yazilim3d') || email.includes('y3d') || companyText.includes('yazılım 3d') || companyText.includes('yazilim 3d')) {
+      const email = normalizeTr(emp.email || '');
+      const companyText = normalizeTr(emp.company || '');
+      const deptText = normalizeTr(emp.dept || '');
+      if (
+        email.includes('yazilim3d') ||
+        email.includes('y3d') ||
+        companyText.includes('yazilim 3d') ||
+        companyText.includes('yazilim3d') ||
+        deptText.includes('yazilim 3d')
+      ) {
         return 'y3d';
       }
       if (email.includes('fga') || companyText.includes('fga')) {
@@ -785,6 +805,22 @@
 
     function loadKolayIkEmployees() {
       try {
+        const masterRaw = localStorage.getItem(KOLAYIK_MASTER_STORAGE);
+        if (masterRaw) {
+          const masterList = JSON.parse(masterRaw);
+          if (Array.isArray(masterList) && masterList.length > 0) {
+            const matchedForCompany = masterList.filter(emp => detectCompanyFromEmployee(emp) === activeCompany);
+            if (matchedForCompany.length > 0) {
+              kolayIkEmployees = matchedForCompany;
+            } else {
+              const rawCompany = localStorage.getItem(getKolayIkStorageKey());
+              const legacyCompanyList = rawCompany ? JSON.parse(rawCompany) : [];
+              kolayIkEmployees = legacyCompanyList.length > 0 ? legacyCompanyList : masterList;
+            }
+            renderKolayIkDropdown();
+            return;
+          }
+        }
         const raw = localStorage.getItem(getKolayIkStorageKey());
         kolayIkEmployees = raw ? JSON.parse(raw) : [];
       } catch (e) {
@@ -815,7 +851,7 @@
 
       if (!selectEl) return;
 
-      const currentName = (document.getElementById('emp-name')?.value || '').trim().toLowerCase();
+      const currentName = normalizeTr(document.getElementById('emp-name')?.value || '');
       if (kolayIkEmployees.length === 0) {
         selectEl.innerHTML = `<option value="">-- Kolay İK Listesi Boş (Üstten Yükleyin) --</option>`;
         return;
@@ -823,15 +859,15 @@
 
       selectEl.innerHTML = `<option value="">-- Listeden Seç (${kolayIkEmployees.length} Kişi) --</option>` +
         kolayIkEmployees.map((emp, idx) => {
-          const isSelected = currentName && emp.name.toLowerCase() === currentName ? 'selected' : '';
+          const isSelected = currentName && normalizeTr(emp.name) === currentName ? 'selected' : '';
           return `<option value="${idx}" ${isSelected}>${escapeHtml(emp.name)}${emp.dept ? ' • ' + escapeHtml(emp.dept) : ''}</option>`;
         }).join('');
     }
 
     function onEmployeeNameInput(val) {
-      const clean = (val || '').trim().toLowerCase();
+      const clean = normalizeTr(val || '');
       if (clean && kolayIkEmployees.length > 0) {
-        const matched = kolayIkEmployees.find(e => e.name.toLowerCase() === clean);
+        const matched = kolayIkEmployees.find(e => normalizeTr(e.name) === clean);
         if (matched) {
           applyKolayIkEmployeeData(matched);
           return;
@@ -845,17 +881,20 @@
     function applyKolayIkEmployeeData(emp) {
       if (!emp) return;
       document.getElementById('emp-name').value = emp.name || '';
-      document.getElementById('emp-dept').value = emp.dept || '';
-      document.getElementById('emp-phone').value = emp.phone || '';
-      document.getElementById('emp-email').value = emp.email || '';
-      document.getElementById('emp-manager').value = emp.manager || '';
+      document.getElementById('emp-dept').value = emp.dept || emp.title || '';
+      document.getElementById('emp-phone').value = emp.phone || emp.mobilePhone || '';
+      document.getElementById('emp-email').value = emp.email || emp.workEmail || '';
+      document.getElementById('emp-manager').value = emp.manager || emp.teamLeader || '';
       if (emp.iban) {
         document.getElementById('emp-iban').value = emp.iban;
       }
       setEmployeeFieldsLocked(true);
       saveState();
       updateSignatureNames();
-      showToast(`${emp.name} bilgileri Kolay İK kaydından otomatik dolduruldu.`);
+      const missingDetails = !emp.dept && !emp.phone && !emp.email && !emp.manager;
+      showToast(missingDetails
+        ? `${emp.name} seçildi (Kolay İK token kapsamına departman/telefon/e-posta/yönetici alanlarını da ekleyin).`
+        : `${emp.name} bilgileri Kolay İK kaydından otomatik dolduruldu.`);
     }
 
     function onSelectKolayIkEmployee(indexStr) {
@@ -881,7 +920,7 @@
       document.getElementById('kolayik-count-info').textContent = `Kayıtlı personel (${COMPANIES[activeCompany].shortName}): ${kolayIkEmployees.length} kişi`;
       document.getElementById('kolayik-bulk-textarea').value = kolayIkEmployees.map(e =>
         [e.name, e.dept, e.phone, e.email, e.manager, e.iban].join(';')
-      ).join('\\n');
+      ).join('\n');
       document.getElementById('kolayik-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -893,20 +932,37 @@
     function parseEmployeeLines(rawText) {
       const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const list = [];
-      for (const line of lines) {
+      let colMap = { name: 0, dept: 1, phone: 2, email: 3, manager: 4, iban: 5 };
+
+      lines.forEach((line, index) => {
         const sep = line.includes('\t') ? '\t' : (line.includes(';') ? ';' : ',');
         const parts = line.split(sep).map(p => p.trim().replace(/^"|"$/g, ''));
-        if (!parts[0] || parts[0].toLowerCase() === 'ad soyad') continue;
+        if (!parts[0]) return;
+
+        const firstNorm = normalizeTr(parts[0]);
+        if (index === 0 && (firstNorm.includes('ad soyad') || firstNorm === 'ad' || firstNorm === 'isim' || firstNorm.includes('calisan'))) {
+          parts.forEach((h, i) => {
+            const hn = normalizeTr(h);
+            if (hn.includes('ad') || hn.includes('isim')) colMap.name = i;
+            else if (hn.includes('departman') || hn.includes('birim') || hn.includes('gorev') || hn.includes('unvan')) colMap.dept = i;
+            else if (hn.includes('telefon') || hn.includes('cep') || hn.includes('gsm')) colMap.phone = i;
+            else if (hn.includes('posta') || hn.includes('mail')) colMap.email = i;
+            else if (hn.includes('yonetici') || hn.includes('lider')) colMap.manager = i;
+            else if (hn.includes('iban') || hn.includes('hesap')) colMap.iban = i;
+          });
+          return;
+        }
+
         list.push({
-          name: parts[0] || '',
-          dept: parts[1] || '',
-          phone: parts[2] || '',
-          email: parts[3] || '',
-          manager: parts[4] || '',
-          iban: parts[5] || ''
+          name: parts[colMap.name] || '',
+          dept: parts[colMap.dept] || '',
+          phone: parts[colMap.phone] || '',
+          email: parts[colMap.email] || '',
+          manager: parts[colMap.manager] || '',
+          iban: parts[colMap.iban] || ''
         });
-      }
-      return list;
+      });
+      return list.filter(e => e.name);
     }
 
     function saveKolayIkBulkList() {
@@ -929,10 +985,25 @@
     function clearKolayIkEmployees() {
       kolayIkEmployees = [];
       localStorage.removeItem(getKolayIkStorageKey());
+      localStorage.removeItem(KOLAYIK_MASTER_STORAGE);
       document.getElementById('kolayik-bulk-textarea').value = '';
       renderKolayIkDropdown();
       setEmployeeFieldsLocked(false);
-      showToast(`${COMPANIES[activeCompany].shortName} personel listesi temizlendi.`);
+      showToast('Kayıtlı personel listesi temizlendi.');
+    }
+
+    function extractKolayIkField(p, candidates) {
+      if (!p || typeof p !== 'object') return '';
+      for (const key of candidates) {
+        const val = p[key];
+        if (val !== undefined && val !== null && val !== '') {
+          if (typeof val === 'object') {
+            return val.name || val.fullName || val.title || val.value || val.iban || '';
+          }
+          return String(val).trim();
+        }
+      }
+      return '';
     }
 
     async function fetchKolayIkEmployees() {
@@ -964,16 +1035,17 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        const items = json?.data?.items || json?.data || [];
-        const allParsed = items.map(p => ({
-          name: `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.fullName || '',
-          dept: p.department?.name || p.title || '',
-          phone: p.mobilePhone || p.workPhone || '',
-          email: p.workEmail || p.email || '',
-          manager: p.manager?.fullName || '',
-          iban: p.iban || '',
-          company: p.company?.name || p.unit?.name || ''
-        })).filter(e => e.name);
+        const items = json?.data?.items || json?.data || (Array.isArray(json) ? json : []);
+        const allParsed = items.map(p => {
+          const fullName = `${p.firstName || ''} ${p.lastName || ''}`.trim() || extractKolayIkField(p, ['fullName', 'name']);
+          const dept = extractKolayIkField(p, ['department', 'departmentName', 'unit', 'unitName', 'title', 'position', 'jobTitle']);
+          const phone = extractKolayIkField(p, ['mobilePhone', 'workPhone', 'phone', 'gsm', 'telephone']);
+          const email = extractKolayIkField(p, ['workEmail', 'email', 'corporateEmail', 'personalEmail']);
+          const manager = extractKolayIkField(p, ['manager', 'managerName', 'teamLeader', 'supervisor', 'reportsTo']);
+          const iban = extractKolayIkField(p, ['iban', 'bankIban', 'bankAccount']);
+          const company = extractKolayIkField(p, ['company', 'companyName', 'subsidiary', 'branch']);
+          return { name: fullName, dept, phone, email, manager, iban, company };
+        }).filter(e => e.name);
 
         distributeEmployeesByCompanyEmail(allParsed);
         closeKolayIkModal();
@@ -982,6 +1054,34 @@
         showToast(proxyUrl
           ? 'Proxy bağlantısında hata oluştu; Worker adresini ve Kolay İK Token yetkisini (person:list) kontrol edin.'
           : 'Tarayıcı CORS güvenliği engelledi. Sağdaki kutuya Cloudflare Proxy URL girin veya 2. Yöntem ile aktarın.');
+      }
+    }
+
+    function distributeEmployeesByCompanyEmail(allEmployees) {
+      localStorage.setItem(KOLAYIK_MASTER_STORAGE, JSON.stringify(allEmployees));
+
+      const fgaList = [];
+      const y3dList = [];
+
+      allEmployees.forEach(emp => {
+        const target = detectCompanyFromEmployee(emp);
+        if (target === 'y3d') {
+          y3dList.push(emp);
+        } else if (target === 'fga') {
+          fgaList.push(emp);
+        }
+      });
+
+      if (fgaList.length > 0 || y3dList.length > 0) {
+        if (fgaList.length > 0) localStorage.setItem(getKolayIkStorageKey('fga'), JSON.stringify(fgaList));
+        if (y3dList.length > 0) localStorage.setItem(getKolayIkStorageKey('y3d'), JSON.stringify(y3dList));
+        loadKolayIkEmployees();
+        showToast(`E-posta/Şirket bilgisine göre ayrıldı: FGA (${fgaList.length} kişi), Yazılım 3D (${y3dList.length} kişi).`);
+      } else {
+        kolayIkEmployees = allEmployees;
+        localStorage.setItem(getKolayIkStorageKey(), JSON.stringify(kolayIkEmployees));
+        renderKolayIkDropdown();
+        showToast(`Toplam ${kolayIkEmployees.length} personel havuza kaydedildi.`);
       }
     }
 
