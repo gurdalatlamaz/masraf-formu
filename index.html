@@ -726,6 +726,14 @@
       return `fga_y3d_kolayik_employees_${companyOverride || activeCompany}`;
     }
 
+    function incrementTodayUsageCount() {
+      const today = new Date().toISOString().split('T')[0];
+      const nextCount = getTodayUsageCount() + 1;
+      localStorage.setItem(DAILY_USAGE_STORAGE, JSON.stringify({ date: today, count: nextCount }));
+      updateApiButtonStatus();
+      return nextCount;
+    }
+
     function detectCompanyFromEmployee(emp) {
       const email = (emp.email || '').toLowerCase();
       const companyText = (emp.company || '').toLowerCase();
@@ -833,98 +841,6 @@
       }
       const emp = kolayIkEmployees[parseInt(indexStr, 10)];
       applyKolayIkEmployeeData(emp);
-    }
-
-    function onEmpNameInput(val) {
-      saveState();
-      updateSignatureNames();
-      const match = kolayIkEmployees.find(e => e.name.toLowerCase() === (val || '').trim().toLowerCase());
-      if (match) {
-        applyKolayIkEmployeeData(match);
-        renderKolayIkDropdown();
-      } else {
-        setEmployeeFieldsLocked(false);
-      }
-    }
-
-    function incrementTodayUsageCount() {
-      const today = new Date().toISOString().split('T')[0];
-      const nextCount = getTodayUsageCount() + 1;
-      localStorage.setItem(DAILY_USAGE_STORAGE, JSON.stringify({ date: today, count: nextCount }));
-      updateApiButtonStatus();
-      return nextCount;
-    }
-
-    function getKolayIkStorageKey() {
-      return `fga_y3d_kolayik_employees_${activeCompany}`;
-    }
-
-    function loadKolayIkEmployees() {
-      try {
-        const raw = localStorage.getItem(getKolayIkStorageKey());
-        kolayIkEmployees = raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        kolayIkEmployees = [];
-      }
-      renderKolayIkDropdown();
-    }
-
-    function renderKolayIkDropdown() {
-      const pickerBar = document.getElementById('employee-picker-bar');
-      const selectEl = document.getElementById('emp-select-dropdown');
-      const datalistEl = document.getElementById('kolayik-names-datalist');
-      const btnEl = document.getElementById('btn-kolayik-settings');
-      const lblEl = document.getElementById('kolayik-btn-label');
-
-      if (!selectEl || !datalistEl) return;
-
-      if (kolayIkEmployees.length > 0) {
-        pickerBar.classList.remove('hidden');
-        btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-900 bg-sky-100 hover:bg-sky-200 rounded-lg border border-sky-300 transition';
-        lblEl.textContent = `Personeller (${kolayIkEmployees.length})`;
-      } else {
-        pickerBar.classList.add('hidden');
-        btnEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition';
-        lblEl.textContent = 'Kolay İK Personel';
-      }
-
-      selectEl.innerHTML = `<option value="">-- Listeden Seçin (${kolayIkEmployees.length} Kişi) --</option>` +
-        kolayIkEmployees.map((emp, idx) =>
-          `<option value="${idx}">${escapeHtml(emp.name)}${emp.dept ? ' (' + escapeHtml(emp.dept) + ')' : ''}</option>`
-        ).join('');
-
-      datalistEl.innerHTML = kolayIkEmployees.map(emp =>
-        `<option value="${escapeHtml(emp.name)}">${escapeHtml(emp.dept || '')}</option>`
-      ).join('');
-    }
-
-    function applyKolayIkEmployeeData(emp) {
-      if (!emp) return;
-      document.getElementById('emp-name').value = emp.name || '';
-      document.getElementById('emp-dept').value = emp.dept || '';
-      document.getElementById('emp-phone').value = emp.phone || '';
-      document.getElementById('emp-email').value = emp.email || '';
-      document.getElementById('emp-manager').value = emp.manager || '';
-      if (emp.iban && !document.getElementById('emp-iban').value.trim()) {
-        document.getElementById('emp-iban').value = emp.iban;
-      }
-      saveState();
-      updateSignatureNames();
-      showToast(`${emp.name} bilgileri otomatik dolduruldu.`);
-    }
-
-    function onSelectKolayIkEmployee(indexStr) {
-      if (indexStr === '') return;
-      const emp = kolayIkEmployees[parseInt(indexStr, 10)];
-      applyKolayIkEmployeeData(emp);
-    }
-
-    function incrementTodayUsageCount() {
-      const today = new Date().toISOString().split('T')[0];
-      const nextCount = getTodayUsageCount() + 1;
-      localStorage.setItem(DAILY_USAGE_STORAGE, JSON.stringify({ date: today, count: nextCount }));
-      updateApiButtonStatus();
-      return nextCount;
     }
 
     function openKolayIkModal() {
