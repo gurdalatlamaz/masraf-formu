@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masraf Beyan V2 — 3 Adımlı Hızlı Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- ÜST ÇUBUK -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div id="brand-badge" class="w-8 h-8 rounded-xl bg-indigo-700 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold text-slate-900 leading-tight">Masraf Beyan <span class="text-indigo-700">V2</span></h1>
+          <p id="header-company-label" class="text-[11px] font-semibold text-slate-500">FGA Mimarlık Ltd. Şti.</p>
+        </div>
+      </div>
+
+      <!-- Ayarlar Açılır Menüsü -->
+      <div class="relative">
+        <button id="btn-settings-menu" onclick="toggleSettingsMenu(event)"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-200 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Ayarlar</span>
+        </button>
+        <div id="settings-dropdown" class="hidden absolute right-0 mt-1.5 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
+          <button onclick="closeSettingsMenu(); openKolayIkModal()"
+            class="w-full flex items-center gap-2 px-3.5 py-2.5 text-left font-semibold text-sky-900 hover:bg-sky-50">
+            <i data-lucide="users" class="w-4 h-4 text-sky-600"></i>
+            <span id="kolayik-btn-label">Kolay İK Personel</span>
+          </button>
+          <button onclick="closeSettingsMenu(); openApiModal()"
+            class="w-full flex items-center gap-2 px-3.5 py-2.5 text-left font-semibold text-indigo-900 hover:bg-indigo-50">
+            <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+            <span id="api-btn-label">OCR API Anahtarı</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button onclick="closeSettingsMenu(); clearAllData()"
+            class="w-full flex items-center gap-2 px-3.5 py-2.5 text-left font-semibold text-rose-700 hover:bg-rose-50">
+            <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+            <span>Formu Sıfırla</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 ADIMLI İLERLEME ÇUBUĞU -->
+    <div class="max-w-3xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="goToStep(1)" id="step-tab-1"
+          class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition bg-indigo-700 text-white shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">1</span>
+          <span>Kimlik</span>
+        </button>
+        <button onclick="goToStep(2)" id="step-tab-2"
+          class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <span class="w-5 h-5 rounded-full bg-slate-300/70 flex items-center justify-center text-[11px]">2</span>
+          <span>Fişler (<span id="step-receipt-count">0</span>)</span>
+        </button>
+        <button onclick="goToStep(3)" id="step-tab-3"
+          class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <span class="w-5 h-5 rounded-full bg-slate-300/70 flex items-center justify-center text-[11px]">3</span>
+          <span>Özet & İndir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK -->
+  <main class="max-w-3xl w-full mx-auto px-4 pt-5 flex-1">
+
+    <!-- ==================== ADIM 1: KİMLİK & AVANS ==================== -->
+    <section id="step-panel-1" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">1. Adım: Kimlik ve Şirket Seçimi</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Şirketinizi ve adınızı seçtiğinizde departman, e-posta, telefon ve IBAN bilgileriniz otomatik doldurulur.</p>
+        </div>
+
+        <!-- Şirket Seçimi -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-2">Hangi Şirket İçin Masraf Veriyorsunuz?</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-company-fga" onclick="selectCompany('fga')"
+              class="flex items-center justify-center gap-2 py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition border-indigo-700 bg-indigo-50 text-indigo-900 shadow-sm">
+              <i data-lucide="building-2" class="w-4 h-4"></i>
+              <span>FGA Mimarlık</span>
+            </button>
+            <button type="button" id="btn-company-y3d" onclick="selectCompany('y3d')"
+              class="flex items-center justify-center gap-2 py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition border-slate-200 bg-white text-slate-600 hover:border-slate-300">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Yazılım 3D</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Personel Seçimi -->
+        <div class="space-y-3">
+          <div>
+            <label for="emp-name-select" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Ad Soyad *</label>
+            <div class="flex gap-2">
+              <input type="text" id="emp-name" list="kolayik-emp-datalist"
+                placeholder="Adınızı yazın veya listeden seçin..."
+                oninput="onEmployeeNameInput(this.value)"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="emp-name-select" onchange="onSelectKolayIkEmployee(this.value)"
+                class="w-12 shrink-0 bg-indigo-50 border border-indigo-200 rounded-xl px-2 font-bold text-indigo-800 cursor-pointer focus:outline-none">
+                <option value="">▼</option>
+              </select>
+            </div>
+            <datalist id="kolayik-emp-datalist"></datalist>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="form-date" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Form Tarihi</label>
+              <input type="date" id="form-date" onchange="saveState()"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none" />
+            </div>
+            <div>
+              <label for="advance-amount" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Alınan İş Avansı (₺)</label>
+              <input type="number" step="0.01" min="0" id="advance-amount" value="0" oninput="saveState(); renderSummary();"
+                placeholder="0,00"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Otomatik Doldurulan Özlük Özeti (Düzenlenebilir Detay) -->
+        <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-700 list-none">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+              <span>Departman, Telefon, E-posta & IBAN Detayları</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-slate-200 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Departman</label>
+              <input type="text" id="emp-dept" oninput="saveState()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Telefon</label>
+              <input type="tel" id="emp-phone" oninput="saveState()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Kurumsal E-posta</label>
+              <input type="email" id="emp-email" oninput="saveState()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Takım Lideri / Yönetici</label>
+              <input type="text" id="emp-manager" oninput="saveState()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">IBAN (Masraf İadesi İçin)</label>
+              <input type="text" id="emp-iban" oninput="saveState()" placeholder="TR00 ..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 font-mono" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== ADIM 2: FİŞLERİ YÜKLE & KONTROL ET ==================== -->
+    <section id="step-panel-2" class="hidden space-y-4">
+      <!-- Büyük Yükleme Kartı -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">2. Adım: Fişleri Yükle & Kontrol Et</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Fotoğraf çekin veya PDF/görsel seçin; yapay zekâ tutar ve KDV oranlarını otomatik doldursun.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label for="camera-input"
+            class="flex items-center justify-center gap-2 py-4 px-4 bg-indigo-700 hover:bg-indigo-800 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow cursor-pointer transition">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+            <span>Fiş Fotoğrafı Çek</span>
+            <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilesUpload(this.files)" />
+          </label>
+          <label for="file-input"
+            class="flex items-center justify-center gap-2 py-4 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-2 border-dashed border-indigo-300 font-bold text-sm rounded-xl cursor-pointer transition">
+            <i data-lucide="upload" class="w-5 h-5"></i>
+            <span>Dosya / PDF Seç</span>
+            <input id="file-input" type="file" accept="image/*,.pdf,application/pdf" multiple class="hidden" onchange="handleFilesUpload(this.files)" />
+          </label>
+        </div>
+
+        <!-- AI Durum Çubuğu -->
+        <div id="ai-status-bar" class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-2 text-xs font-semibold text-indigo-900">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-indigo-600 shrink-0"></i>
+          <span id="ai-status-text">Fişler analiz ediliyor...</span>
+        </div>
+      </div>
+
+      <!-- Fiş Kartları Listesi -->
+      <div id="cards-list" class="space-y-3"></div>
+
+      <button type="button" onclick="addEmptyRow()"
+        class="w-full py-3 bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="plus" class="w-4 h-4 text-indigo-600"></i>
+        <span>Manuel Fiş Satırı Ekle</span>
+      </button>
+    </section>
+
+    <!-- ==================== ADIM 3: ÖZET & İNDİR ==================== -->
+    <section id="step-panel-3" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">3. Adım: Özet Kontrol & İndirme</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Bilgileri kontrol edip PDF veya Excel (.csv) dosyanızı indirerek muhasebeye/Teams'e iletebilirsiniz.</p>
+        </div>
+
+        <!-- Net Özet Kartları -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold text-slate-500 uppercase">Toplam Harcama</div>
+            <div id="sum-grand-total" class="text-lg font-extrabold font-mono text-slate-900 mt-0.5">0,00 ₺</div>
+            <div class="text-[10px] text-slate-500 mt-0.5"><span id="sum-doc-count">0</span> belge</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold text-slate-500 uppercase">Alınan Avans</div>
+            <div id="sum-advance" class="text-lg font-extrabold font-mono text-rose-700 mt-0.5">0,00 ₺</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-600">
+            <div id="sum-net-label" class="text-[10px] font-bold text-emerald-800 uppercase">Personele Ödenecek</div>
+            <div id="sum-net-value" class="text-lg font-extrabold font-mono text-emerald-950 mt-0.5">0,00 ₺</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">Kredi Kartı (K.K.)</span>
+            <span id="sum-cc" class="font-mono font-bold text-slate-900">0,00 ₺</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span class="font-semibold text-slate-600">Nakit</span>
+            <span id="sum-cash" class="font-mono font-bold text-slate-900">0,00 ₺</span>
+          </div>
+        </div>
+
+        <!-- Genel Not -->
+        <div>
+          <label for="general-note" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Genel Not / Proje veya Seyahat Açıklaması</label>
+          <textarea id="general-note" rows="3" oninput="saveState()"
+            placeholder="Örn: Ankara müşteri ziyareti ve fuar harcamaları..."
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+
+        <!-- İndirme Butonları -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          <button onclick="exportPDF()"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>PDF İndir (İcmal + Fişler)</span>
+          </button>
+          <button onclick="exportCSV()"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Excel (.csv) İndir</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ALT SABİT NAVİGASYON ÇUBUĞU -->
+  <footer class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button id="btn-prev-step" onclick="prevStep()"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Geri</span>
+      </button>
+
+      <div class="text-center">
+        <div class="text-[10px] font-bold text-slate-400 uppercase">Toplam</div>
+        <div id="footer-total" class="text-sm font-extrabold font-mono text-slate-900">0,00 ₺</div>
+      </div>
+
+      <button id="btn-next-step" onclick="nextStep()"
+        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-800 shadow transition">
+        <span id="btn-next-label">İleri: Fişler</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- OCR API ANAHTARI MODALI -->
+  <div id="api-modal" onclick="closeApiModal()" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-900">OCR API Anahtarı (Gemini)</span>
+        <button onclick="closeApiModal()" class="p-1 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..."
+          class="w-full font-mono bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeApiModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 font-semibold text-slate-700">Kapat</button>
+          <button onclick="saveApiKey()" class="px-4 py-1.5 rounded-lg bg-indigo-700 font-bold text-white">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOLAY İK MODALI -->
+  <div id="kolayik-modal" onclick="closeKolayIkModal()" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-900">Kolay İK Personel Listesi</span>
+        <button onclick="closeKolayIkModal()" class="p-1 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs text-slate-700">
+        <p>Bu V2 sürümü, mevcut V1 uygulamanızda kaydettiğiniz Kolay İK personel listesini otomatik olarak okur.</p>
+        <div id="kolayik-modal-status" class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 font-semibold text-sky-900">Kayıtlı personel: 0</div>
+        <div class="flex justify-end">
+          <button onclick="closeKolayIkModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 font-bold text-white">Tamam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GÖRSEL ÖNİZLEME MODALI -->
+  <div id="image-modal" onclick="closeImageModal()" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+        <span id="modal-image-title" class="text-xs font-bold text-slate-800">Fiş Önizleme</span>
+        <button onclick="closeImageModal()" class="p-1 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-3 bg-slate-50 flex justify-center max-h-[75vh] overflow-auto">
+        <img id="modal-image-src" src="" alt="Fiş" class="max-w-full max-h-[68vh] rounded-lg shadow" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİM -->
+  <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl">
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const COMPANIES = {
+      fga: { shortName: 'FGA', displayName: 'FGA Mimarlık Ltd. Şti.', color: 'indigo' },
+      y3d: { shortName: 'YAZILIM_3D', displayName: 'Yazılım 3D A.Ş.', color: 'emerald' }
+    };
+
+    const CATEGORIES = [
+      'YEMEK', 'AKARYAKIT', 'OTOPARK', 'ULAŞIM', 'KONAKLAMA', 'DEMİRBAŞ',
+      'MOTİVASYON', 'TEMSİL AĞIRLAMA', 'OFİS GENEL GİDERLERİ', 'MARKET', 'KIRTASİYE', 'KARGO/POSTA'
+    ];
+
+    const API_KEY_STORAGE = 'fga_y3d_gemini_api_key';
+    let activeCompany = 'fga';
+    let currentStep = 1;
+    let rows = [];
+    let kolayIkEmployees = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+      loadKolayIkEmployees();
+      loadSavedState();
+      updateApiLabel();
+      goToStep(1);
+      lucide.createIcons();
+    });
+
+    function goToStep(step) {
+      currentStep = step;
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`step-panel-${s}`).classList.toggle('hidden', s !== step);
+        const tab = document.getElementById(`step-tab-${s}`);
+        if (s === step) {
+          tab.className = 'flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition bg-indigo-700 text-white shadow-sm';
+        } else {
+          tab.className = 'flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+      });
+
+      document.getElementById('btn-prev-step').disabled = step === 1;
+      const nextBtn = document.getElementById('btn-next-step');
+      const nextLbl = document.getElementById('btn-next-label');
+      if (step === 1) {
+        nextLbl.textContent = 'İleri: Fişler';
+        nextBtn.classList.remove('hidden');
+      } else if (step === 2) {
+        nextLbl.textContent = 'İleri: Özet';
+        nextBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+
+      if (step === 2) renderCards();
+      if (step === 3) renderSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function nextStep() { if (currentStep < 3) goToStep(currentStep + 1); }
+    function prevStep() { if (currentStep > 1) goToStep(currentStep - 1); }
+
+    function toggleSettingsMenu(e) {
+      e.stopPropagation();
+      document.getElementById('settings-dropdown').classList.toggle('hidden');
+    }
+    function closeSettingsMenu() {
+      document.getElementById('settings-dropdown').classList.add('hidden');
+    }
+    document.addEventListener('click', closeSettingsMenu);
+
+    function getKolayIkStorageKey() {
+      return `fga_y3d_kolayik_employees_${activeCompany}`;
+    }
+
+    function loadKolayIkEmployees() {
+      try {
+        const raw = localStorage.getItem(getKolayIkStorageKey());
+        kolayIkEmployees = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(kolayIkEmployees)) kolayIkEmployees = [];
+      } catch {
+        kolayIkEmployees = [];
+      }
+      const dl = document.getElementById('kolayik-emp-datalist');
+      const sel = document.getElementById('emp-name-select');
+      dl.innerHTML = kolayIkEmployees.map(e => `<option value="${escapeHtml(e.name)}"></option>`).join('');
+      sel.innerHTML = '<option value="">▼</option>' + kolayIkEmployees.map((e, i) => `<option value="${i}">${escapeHtml(e.name)}</option>`).join('');
+      document.getElementById('kolayik-btn-label').textContent = kolayIkEmployees.length > 0 ? `Kolay İK (${kolayIkEmployees.length})` : 'Kolay İK Personel';
+    }
+
+    function onSelectKolayIkEmployee(idx) {
+      if (idx === '' || !kolayIkEmployees[idx]) return;
+      const emp = kolayIkEmployees[idx];
+      document.getElementById('emp-name').value = emp.name || '';
+      fillEmployeeDetails(emp);
+      document.getElementById('emp-name-select').value = '';
+    }
+
+    function onEmployeeNameInput(val) {
+      const hit = kolayIkEmployees.find(e => e.name.toLowerCase() === String(val || '').trim().toLowerCase());
+      if (hit) fillEmployeeDetails(hit);
+      saveState();
+    }
+
+    function fillEmployeeDetails(emp) {
+      document.getElementById('emp-dept').value = emp.dept || '';
+      document.getElementById('emp-phone').value = emp.phone || '';
+      document.getElementById('emp-email').value = emp.email || '';
+      document.getElementById('emp-manager').value = emp.manager || '';
+      if (emp.iban) document.getElementById('emp-iban').value = emp.iban;
+      saveState();
+    }
+
+    function selectCompany(key) {
+      saveState();
+      activeCompany = key;
+      document.getElementById('header-company-label').textContent = COMPANIES[key].displayName;
+      document.getElementById('btn-company-fga').className = key === 'fga'
+        ? 'flex items-center justify-center gap-2 py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition border-indigo-700 bg-indigo-50 text-indigo-900 shadow-sm'
+        : 'flex items-center justify-center gap-2 py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition border-slate-200 bg-white text-slate-600';
+      document.getElementById('btn-company-y3d').className = key === 'y3d'
+        ? 'flex items-center justify-center gap-2 py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition border-emerald-700 bg-emerald-50 text-emerald-900 shadow-sm'
+        : 'flex items-center justify-center gap-2 py-3.5 px-3 rounded-xl border-2 font-bold text-sm transition border-slate-200 bg-white text-slate-600';
+      loadKolayIkEmployees();
+      loadSavedState();
+      showToast(`${COMPANIES[key].displayName} seçildi.`);
+    }
+
+    function createRow(ov = {}) {
+      return {
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: ov.date || document.getElementById('form-date').value || new Date().toISOString().split('T')[0],
+        vendor: ov.vendor || '',
+        docNo: ov.docNo || '',
+        category: CATEGORIES.includes(ov.category) ? ov.category : 'YEMEK',
+        kdv1Gross: parseFloat(ov.kdv1Gross) || 0,
+        kdv10Gross: parseFloat(ov.kdv10Gross) || 0,
+        kdv20Gross: parseFloat(ov.kdv20Gross) || 0,
+        paymentMethod: ov.paymentMethod === 'NAKİT' ? 'NAKİT' : 'K.K.',
+        note: ov.note || '',
+        imageBase64: ov.imageBase64 || null
+      };
+    }
+
+    function addEmptyRow() {
+      rows.push(createRow());
+      renderCards();
+      saveState();
+    }
+
+    function deleteRow(id) {
+      rows = rows.filter(r => r.id !== id);
+      renderCards();
+      saveState();
+    }
+
+    function updateField(id, field, val) {
+      const r = rows.find(x => x.id === id);
+      if (!r) return;
+      if (field === 'kdv1Gross' || field === 'kdv10Gross' || field === 'kdv20Gross') {
+        r[field] = parseFloat(val) || 0;
+      } else {
+        r[field] = val;
+      }
+      renderSummary();
+      updateTotalsBar();
+      saveState();
+    }
+
+    function renderCards() {
+      const list = document.getElementById('cards-list');
+      if (rows.length === 0) {
+        list.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs text-slate-500">Henüz fiş eklenmedi. Yukarıdan fotoğraf çekin veya dosya seçin.</div>`;
+      } else {
+        list.innerHTML = rows.map((r, idx) => {
+          const total = (r.kdv1Gross || 0) + (r.kdv10Gross || 0) + (r.kdv20Gross || 0);
+          const opts = CATEGORIES.map(c => `<option value="${c}" ${r.category === c ? 'selected' : ''}>${c}</option>`).join('');
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                  <span class="px-2 py-0.5 bg-slate-900 text-white text-[10px] font-bold rounded-md">#${idx + 1}</span>
+                  <input type="text" value="${escapeHtml(r.vendor)}" placeholder="Satıcı / Firma Adı"
+                    oninput="updateField('${r.id}', 'vendor', this.value)"
+                    class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none truncate" />
+                </div>
+                <button onclick="deleteRow('${r.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <input type="date" value="${r.date}" onchange="updateField('${r.id}', 'date', this.value)"
+                  class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-mono" />
+                <select onchange="updateField('${r.id}', 'category', this.value)"
+                  class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-bold">
+                  ${opts}
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-xs">
+                <div>
+                  <label class="block text-[10px] font-bold text-sky-700 mb-0.5">KDV %1</label>
+                  <input type="number" step="0.01" value="${r.kdv1Gross > 0 ? r.kdv1Gross : ''}" placeholder="0,00"
+                    onchange="updateField('${r.id}', 'kdv1Gross', this.value); renderCards();"
+                    class="w-full bg-sky-50 border border-sky-200 rounded-lg px-2 py-2 text-right font-mono font-bold text-sky-950" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-amber-700 mb-0.5">KDV %10</label>
+                  <input type="number" step="0.01" value="${r.kdv10Gross > 0 ? r.kdv10Gross : ''}" placeholder="0,00"
+                    onchange="updateField('${r.id}', 'kdv10Gross', this.value); renderCards();"
+                    class="w-full bg-amber-50 border border-amber-200 rounded-lg px-2 py-2 text-right font-mono font-bold text-amber-950" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-emerald-700 mb-0.5">KDV %20</label>
+                  <input type="number" step="0.01" value="${r.kdv20Gross > 0 ? r.kdv20Gross : ''}" placeholder="0,00"
+                    onchange="updateField('${r.id}', 'kdv20Gross', this.value); renderCards();"
+                    class="w-full bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-2 text-right font-mono font-bold text-emerald-950" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center gap-2">
+                  <select onchange="updateField('${r.id}', 'paymentMethod', this.value)"
+                    class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                    <option value="K.K." ${r.paymentMethod === 'K.K.' ? 'selected' : ''}>K.K.</option>
+                    <option value="NAKİT" ${r.paymentMethod === 'NAKİT' ? 'selected' : ''}>NAKİT</option>
+                  </select>
+                  ${r.imageBase64
+                    ? `<button onclick="openImageModal('${r.id}', ${idx + 1})" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200">Görsel</button>`
+                    : ''
+                  }
+                </div>
+                <div class="text-sm font-extrabold font-mono text-slate-900">${formatNum(total)} ₺</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      updateTotalsBar();
+      lucide.createIcons();
+    }
+
+    function updateTotalsBar() {
+      const grand = rows.reduce((s, r) => s + (r.kdv1Gross || 0) + (r.kdv10Gross || 0) + (r.kdv20Gross || 0), 0);
+      document.getElementById('footer-total').textContent = `${formatNum(grand)} ₺`;
+      document.getElementById('step-receipt-count').textContent = rows.length;
+    }
+
+    function renderSummary() {
+      let grand = 0, cash = 0, cc = 0;
+      rows.forEach(r => {
+        const t = (r.kdv1Gross || 0) + (r.kdv10Gross || 0) + (r.kdv20Gross || 0);
+        grand += t;
+        if (r.paymentMethod === 'NAKİT') cash += t; else cc += t;
+      });
+      const adv = parseFloat(document.getElementById('advance-amount').value) || 0;
+      const net = grand - adv;
+      document.getElementById('sum-grand-total').textContent = `${formatNum(grand)} ₺`;
+      document.getElementById('sum-doc-count').textContent = rows.length;
+      document.getElementById('sum-advance').textContent = `${formatNum(adv)} ₺`;
+      document.getElementById('sum-cc').textContent = `${formatNum(cc)} ₺`;
+      document.getElementById('sum-cash').textContent = `${formatNum(cash)} ₺`;
+      document.getElementById('sum-net-label').textContent = net >= 0 ? 'Personele Ödenecek' : 'İade Edilecek Avans';
+      document.getElementById('sum-net-value').textContent = `${formatNum(Math.abs(net))} ₺`;
+      updateTotalsBar();
+    }
+
+    function getActiveApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+    }
+    function updateApiLabel() {
+      document.getElementById('api-btn-label').textContent = getActiveApiKey() ? 'OCR API Aktif' : 'OCR API Anahtarı';
+    }
+    function openApiModal() {
+      document.getElementById('gemini-api-key-input').value = getActiveApiKey();
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+    function closeApiModal() { document.getElementById('api-modal').classList.add('hidden'); }
+    function saveApiKey() {
+      const k = (document.getElementById('gemini-api-key-input').value || '').trim();
+      if (k) localStorage.setItem(API_KEY_STORAGE, k);
+      updateApiLabel();
+      closeApiModal();
+      showToast('API anahtarı kaydedildi.');
+    }
+
+    function openKolayIkModal() {
+      document.getElementById('kolayik-modal-status').textContent = `Kayıtlı personel (${COMPANIES[activeCompany].shortName}): ${kolayIkEmployees.length} kişi`;
+      document.getElementById('kolayik-modal').classList.remove('hidden');
+    }
+    function closeKolayIkModal() { document.getElementById('kolayik-modal').classList.add('hidden'); }
+
+    async function handleFilesUpload(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const apiKey = getActiveApiKey();
+      const bar = document.getElementById('ai-status-bar');
+      const txt = document.getElementById('ai-status-text');
+      bar.classList.remove('hidden');
+
+      for (const file of fileList) {
+        txt.textContent = `"${file.name}" işleniyor...`;
+        const pages = await fileToImages(file);
+        for (const dataUrl of pages) {
+          if (apiKey) {
+            const items = await analyzeWithGemini(dataUrl, apiKey);
+            if (items.length > 0) {
+              items.forEach(it => rows.push(createRow({
+                date: it.tarih, vendor: it.kimdenAlindigi, docNo: it.belgeNo,
+                category: it.kategori, kdv1Gross: it.kdv1Toplam, kdv10Gross: it.kdv10Toplam,
+                kdv20Gross: it.kdv20Toplam, paymentMethod: it.odemeSekli, note: it.not, imageBase64: dataUrl
+              })));
+            } else {
+              rows.push(createRow({ imageBase64: dataUrl }));
+            }
+          } else {
+            rows.push(createRow({ imageBase64: dataUrl }));
+          }
+        }
+      }
+      bar.classList.add('hidden');
+      renderCards();
+      saveState();
+      showToast(apiKey ? 'Fişler analiz edilip eklendi.' : 'Görseller eklendi (otomatik okuma için Ayarlar > OCR API Anahtarı).');
+    }
+
+    async function fileToImages(file) {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const out = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale: 1.8 });
+          const c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          out.push(c.toDataURL('image/jpeg', 0.85));
+        }
+        return out;
+      }
+      return [await new Promise(res => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.readAsDataURL(file);
+      })];
+    }
+
+    async function analyzeWithGemini(dataUrl, apiKey) {
+      try {
+        const b64 = dataUrl.split(',')[1];
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text: 'Görseldeki her fişi JSON dizisi olarak döndür: [{"tarih":"YYYY-MM-DD","kimdenAlindigi":"","belgeNo":"","kategori":"YEMEK|AKARYAKIT|OTOPARK|ULAŞIM|KONAKLAMA|MARKET|KIRTASİYE|OFİS GENEL GİDERLERİ","kdv1Toplam":0,"kdv10Toplam":0,"kdv20Toplam":0,"odemeSekli":"K.K.|NAKİT","not":""}]. Sadece saf JSON döndür.' },
+              { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+            ]}],
+            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+          })
+        });
+        const j = await resp.json();
+        const t = j?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const p = JSON.parse(t);
+        return Array.isArray(p) ? p : [p];
+      } catch { return []; }
+    }
+
+    function getStorageKey() { return `fga_y3d_masraf_icmali_v2_${activeCompany}`; }
+    function saveState() {
+      try {
+        localStorage.setItem(getStorageKey(), JSON.stringify({
+          formDate: document.getElementById('form-date').value,
+          empName: document.getElementById('emp-name').value,
+          empDept: document.getElementById('emp-dept').value,
+          empPhone: document.getElementById('emp-phone').value,
+          empEmail: document.getElementById('emp-email').value,
+          empManager: document.getElementById('emp-manager').value,
+          empIban: document.getElementById('emp-iban').value,
+          advanceAmount: document.getElementById('advance-amount').value,
+          generalNote: document.getElementById('general-note').value,
+          rows
+        }));
+      } catch {}
+    }
+    function loadSavedState() {
+      try {
+        const d = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
+        if (d.formDate) document.getElementById('form-date').value = d.formDate;
+        document.getElementById('emp-name').value = d.empName || '';
+        document.getElementById('emp-dept').value = d.empDept || '';
+        document.getElementById('emp-phone').value = d.empPhone || '';
+        document.getElementById('emp-email').value = d.empEmail || '';
+        document.getElementById('emp-manager').value = d.empManager || '';
+        document.getElementById('emp-iban').value = d.empIban || '';
+        document.getElementById('advance-amount').value = d.advanceAmount || '0';
+        document.getElementById('general-note').value = d.generalNote || '';
+        rows = Array.isArray(d.rows) ? d.rows : [];
+      } catch { rows = []; }
+      updateTotalsBar();
+    }
+    function clearAllData() {
+      rows = [];
+      document.getElementById('advance-amount').value = '0';
+      document.getElementById('general-note').value = '';
+      saveState();
+      renderCards();
+      renderSummary();
+      showToast('Form temizlendi.');
+    }
+
+    function trAscii(s) {
+      return String(s || '').replace(/Ğ/g,'G').replace(/ğ/g,'g').replace(/Ü/g,'U').replace(/ü/g,'u').replace(/Ş/g,'S').replace(/ş/g,'s').replace(/İ/g,'I').replace(/ı/g,'i').replace(/Ö/g,'O').replace(/ö/g,'o').replace(/Ç/g,'C').replace(/ç/g,'c').replace(/₺/g,'TL');
+    }
+    function formatNum(n) { return (parseFloat(n) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function exportCSV() {
+      const lines = ['SIRA;TARIH;SATICI;KATEGORI;KDV %1;KDV %10;KDV %20;TOPLAM;ODEME'];
+      rows.forEach((r, i) => {
+        const t = (r.kdv1Gross || 0) + (r.kdv10Gross || 0) + (r.kdv20Gross || 0);
+        lines.push([i+1, r.date, `"${(r.vendor||'').replace(/"/g,'""')}"`, r.category, formatNum(r.kdv1Gross), formatNum(r.kdv10Gross), formatNum(r.kdv20Gross), formatNum(t), r.paymentMethod].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${COMPANIES[activeCompany].shortName}_Masraf_${document.getElementById('form-date').value}.csv`;
+      a.click();
+      showToast('Excel (.csv) indirildi.');
+    }
+
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(11);
+      pdf.text(`${trAscii(COMPANIES[activeCompany].displayName)} - MASRAF BEYAN ICMALI`, 148, 12, { align: 'center' });
+      pdf.setFontSize(8);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(`Personel: ${trAscii(document.getElementById('emp-name').value || '-')} | Tarih: ${document.getElementById('form-date').value} | IBAN: ${trAscii(document.getElementById('emp-iban').value || '-')}`, 10, 20);
+      let y = 28;
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('#   Tarih        Satici                          Kategori             Odeme     Toplam (TL)', 10, y);
+      y += 6;
+      pdf.setFont('helvetica', 'normal');
+      let grand = 0;
+      rows.forEach((r, i) => {
+        const t = (r.kdv1Gross || 0) + (r.kdv10Gross || 0) + (r.kdv20Gross || 0);
+        grand += t;
+        pdf.text(`${i+1}   ${r.date}   ${trAscii(r.vendor).padEnd(30).slice(0,30)}  ${trAscii(r.category).padEnd(18).slice(0,18)}  ${trAscii(r.paymentMethod).padEnd(6)}  ${formatNum(t)}`, 10, y);
+        y += 6;
+      });
+      y += 4;
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(`GENEL TOPLAM: ${formatNum(grand)} TL`, 10, y);
+      pdf.save(`${COMPANIES[activeCompany].shortName}_Masraf_${document.getElementById('form-date').value}.pdf`);
+      showToast('PDF indirildi.');
+    }
+
+    function openImageModal(id, idx) {
+      const r = rows.find(x => x.id === id);
+      if (!r || !r.imageBase64) return;
+      document.getElementById('modal-image-title').textContent = `#${idx} • ${r.vendor || 'Fiş'}`;
+      document.getElementById('modal-image-src').src = r.imageBase64;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+    function closeImageModal() { document.getElementById('image-modal').classList.add('hidden'); }
+
+    let tt = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('hidden');
+      if (tt) clearTimeout(tt);
+      tt = setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+  </script>
+</body>
+</html>
