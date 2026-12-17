@@ -1079,12 +1079,22 @@
           return { name: fullName, dept, phone, email, manager, iban, company };
         }).filter(e => e.name);
 
+        if (allParsed.length === 0) {
+          showToast('API yanıtı döndü ancak personel listesi boş (0 kişi). Token yetkisini (person:list + person:view) kontrol edin.');
+          return;
+        }
+
+        const withEmail = allParsed.filter(e => e.email).length;
+        const withPhone = allParsed.filter(e => e.phone).length;
+        console.log('Kolay İK örnek ham kayıt:', items[0]);
+        console.log('Kolay İK işlenen özet:', { toplam: allParsed.length, epostaDolu: withEmail, telefonDolu: withPhone, ornek: allParsed[0] });
+
         distributeEmployeesByCompanyEmail(allParsed);
         closeKolayIkModal();
       } catch (err) {
         console.warn('Kolay İK API CORS/Bağlantı hatası:', err);
         showToast(proxyUrl
-          ? 'Proxy bağlantısında hata oluştu; Worker adresini ve Kolay İK Token yetkisini (person:list) kontrol edin.'
+          ? `Proxy hatası (${err.message}). Cloudflare Worker adresini ve Token yetkisini (person:list + person:view) kontrol edin.`
           : 'Tarayıcı CORS güvenliği engelledi. Sağdaki kutuya Cloudflare Proxy URL girin veya 2. Yöntem ile aktarın.');
       }
     }
